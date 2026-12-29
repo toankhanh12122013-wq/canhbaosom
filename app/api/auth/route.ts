@@ -82,7 +82,7 @@ export async function POST(req: Request) {
     }
 
     // Các thao tác dưới đây phải đang đăng nhập.
-    if (action === "changePin" || action === "createRecovery") {
+    if (action === "changePin" || action === "changeAccount" || action === "createRecovery") {
       const s = await getSession();
       if (!s) return NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 });
       const currentPin = String(body.currentPin || "");
@@ -99,16 +99,33 @@ export async function POST(req: Request) {
         return NextResponse.json({ ok: true, recoveryCode: code });
       }
       const newPin = String(body.newPin || "");
-      if (newPin.length < 6)
-        return NextResponse.json({ error: "PIN mới ít nhất 6 ký tự (nên dài hơn, có chữ và số)." }, { status: 400 });
-      if (newPin === currentPin)
-        return NextResponse.json({ error: "PIN mới phải khác PIN hiện tại/PIN tạm." }, { status: 400 });
-      const upd = await sql`UPDATE cbs_accounts SET pin_hash = ${hashPin(newPin)},
-        must_change_pin = false, recovery_hash = '', login_fails = 0, login_locked_until = NULL,
-        auth_version = auth_version + 1 WHERE id = ${s.uid} RETURNING auth_version`;
-      await setSession({ ...s, av: Number(upd[0].auth_version), mustChange: false });
-      await audit(s.username, "Đổi PIN của mình", rows[0].must_change_pin ? "sau PIN tạm" : "");
-      return NextResponse.json({ ok: true });
+      const newUsername = String(body.newUsername || s.username).trim().toLowerCase();
+      if (!/^[a-z0-9._-]{3,32}$/.test(newUsername))
+        return NextResponse.json({ error: "Tên đăng nhập mới 3–32 ký tự, chỉ chữ thường không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang." }, { status: 400 });
+      const usernameChanged = newUsername !== s.username;
+      if (!usernameChanged && !newPin)
+        return NextResponse.json({ error: "Nhập tên đăng nhập mới hoặc PIN/mật khẩu mới." }, { status: 400 });
+      if (rows[0].must_change_pin && !newPin)
+        return NextResponse.json({ error: "Đang dùng PIN tạm: phải đặt PIN/mật khẩu mới của mình." }, { status: 400 });
+      if (newPin && newPin.length < 6)
+        return NextResponse.json({ error: "PIN/mật khẩu mới ít nhất 6 ký tự (nên dài hơn, có chữ và số)." }, { status: 400 });
+      if (newPin && newPin === currentPin)
+        return NextResponse.json({ error: "PIN/mật khẩu mới phải khác PIN hiện tại/PIN tạm." }, { status: 400 });
+      if (usernameChanged) {
+        const dup = await sql`SELECT id FROM cbs_accounts WHERE username = ${newUsername} AND id <> ${s.uid}`;
+        if (dup.length) return NextResponse.json({ error: "Tên đăng nhập này đã có người dùng, chọn tên khác." }, { status: 409 });
+      }
+      const upd = newPin
+        ? await sql`UPDATE cbs_accounts SET username = ${newUsername}, pin_hash = ${hashPin(newPin)},
+            must_change_pin = false, recovery_hash = '', login_fails = 0, login_locked_until = NULL,
+            auth_version = auth_version + 1 WHERE id = ${s.uid} RETURNING auth_version`
+        : await sql`UPDATE cbs_accounts SET username = ${newUsername},
+            login_fails = 0, login_locked_until = NULL,
+            auth_version = auth_version + 1 WHERE id = ${s.uid} RETURNING auth_version`;
+      await setSession({ ...s, username: newUsername, av: Number(upd[0].auth_version), mustChange: false });
+      await audit(newUsername, usernameChanged && newPin ? "Đổi tên đăng nhập và PIN của mình" : usernameChanged ? "Đổi tên đăng nhập của mình" : "Đổi PIN của mình",
+        (usernameChanged ? s.username + " → " + newUsername : "") + (rows[0].must_change_pin ? " sau PIN tạm" : ""));
+      return NextResponse.json({ ok: true, username: newUsername, usernameChanged, pinChanged: Boolean(newPin) });
     }
 
     // Đăng nhập thường, khóa tạm 10 phút sau 8 lần sai liên tiếp.

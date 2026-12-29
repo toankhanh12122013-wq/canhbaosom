@@ -77,14 +77,17 @@ details.sample summary{cursor:pointer}
 <div><label>Nhập lại PIN mới</label><input id="forgotPin2" type="password" autocomplete="new-password"></div>
 <button onclick="forgotReset()">Đặt lại PIN</button></div></div>
 <div id="accountBox" class="hidden" style="margin-top:10px">
-<div class="row"><button class="alt" type="button" onclick="toggleChangePin()">🔑 Đổi PIN của tôi</button>
+<div class="row"><button class="alt" type="button" onclick="toggleChangePin()">👤 Đổi tên đăng nhập / mật khẩu</button>
 <button class="alt" type="button" onclick="toggleRecovery()">🛟 Tạo mã khôi phục quên PIN</button>
 <span id="mustChangeMsg" class="hidden" style="color:#c62828;font-weight:800">⚠ Đây là PIN tạm do Admin đặt — đổi thành PIN của mình ngay mới xem được dữ liệu.</span></div>
-<div id="changePinBox" class="hidden" style="margin-top:10px"><div class="row">
-<div><label>PIN hiện tại / PIN tạm</label><input id="curPin" type="password" autocomplete="current-password"></div>
-<div><label>PIN mới (ít nhất 6 ký tự, nên có chữ + số)</label><input id="newPin" type="password" autocomplete="new-password"></div>
-<div><label>Nhập lại PIN mới</label><input id="newPin2" type="password" autocomplete="new-password"></div>
-<button onclick="changeMyPin()">Đổi PIN</button></div></div>
+<div id="changePinBox" class="hidden" style="margin-top:10px">
+<p><small>Đang đăng nhập: <b id="currentUsernameLbl"></b>. Đổi tên đăng nhập, mật khẩu/PIN, hoặc cả hai. Để trống mật khẩu mới nếu chỉ đổi tên đăng nhập. Tên mới chỉ chữ thường không dấu, số, dấu chấm/gạch dưới/gạch ngang.</small></p>
+<div class="row">
+<div><label>Tên đăng nhập mới</label><input id="newUsername" autocomplete="username" placeholder="VD: trantu"></div>
+<div><label>PIN/mật khẩu hiện tại</label><input id="curPin" type="password" autocomplete="current-password"></div>
+<div><label>PIN/mật khẩu mới (để trống nếu giữ nguyên)</label><input id="newPin" type="password" autocomplete="new-password"></div>
+<div><label>Nhập lại PIN/mật khẩu mới</label><input id="newPin2" type="password" autocomplete="new-password"></div>
+<button onclick="changeMyPin()">Lưu thay đổi</button></div></div>
 <div id="recoveryBox" class="hidden" style="margin-top:10px"><div class="row">
 <div><label>Nhập PIN hiện tại để tạo mã</label><input id="recPin" type="password" autocomplete="current-password"></div>
 <button onclick="createRecovery()">Tạo mã khôi phục mới</button></div>
@@ -277,13 +280,20 @@ async function forgotReset(){const u=document.getElementById('forgotUser').value
 function toggleChangePin(){document.getElementById('changePinBox').classList.toggle('hidden')}
 function toggleRecovery(){document.getElementById('recoveryBox').classList.toggle('hidden')}
 async function changeMyPin(){const cur=document.getElementById('curPin').value,pin=document.getElementById('newPin').value,pin2=document.getElementById('newPin2').value;
- if(!cur||pin.length<6)return alert('Nhập PIN hiện tại/PIN tạm và PIN mới ít nhất 6 ký tự.');
- if(pin!==pin2)return alert('PIN mới nhập lại chưa khớp.');if(pin===cur)return alert('PIN mới phải khác PIN hiện tại/PIN tạm.');
- try{await apiPost('/api/auth',{action:'changePin',currentPin:cur,newPin:pin});
+ const u=document.getElementById('newUsername').value.trim().toLowerCase();
+ if(!cur)return alert('Nhập PIN/mật khẩu hiện tại để xác nhận.');
+ if(!/^[a-z0-9._-]{3,32}$/.test(u))return alert('Tên đăng nhập mới 3–32 ký tự, chỉ chữ thường không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang.');
+ if(pin&&pin.length<6)return alert('PIN/mật khẩu mới ít nhất 6 ký tự.');
+ if(pin!==pin2)return alert('PIN/mật khẩu mới nhập lại chưa khớp.');
+ if(pin&&pin===cur)return alert('PIN/mật khẩu mới phải khác hiện tại.');
+ if(currentUser&&u===currentUser.username&&!pin)return alert('Nhập tên đăng nhập mới hoặc PIN/mật khẩu mới.');
+ if(!confirm('Lưu thay đổi tài khoản?\nTên đăng nhập: '+u+(pin?'\nMật khẩu/PIN: sẽ đổi':'\nMật khẩu/PIN: giữ nguyên')+'\nCác máy khác đang đăng nhập sẽ bị đăng xuất.'))return;
+ try{const j=await apiPost('/api/auth',{action:'changeAccount',newUsername:u,currentPin:cur,newPin:pin});
   ['curPin','newPin','newPin2'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('changePinBox').classList.add('hidden');
-  alert('Đã đổi PIN. Các máy đang đăng nhập bằng PIN cũ đã bị đăng xuất. Bấm “Tạo mã khôi phục” để ghi mã mới phòng khi quên.');
-  await loadState()}catch(e){alert(e.message)}}
+  await loadState();
+  alert('Đã lưu. Từ lần sau đăng nhập bằng tên: '+j.username+(j.pinChanged?' và PIN/mật khẩu mới. Mã khôi phục cũ đã hết hiệu lực, hãy tạo mã mới.':' (mật khẩu giữ nguyên).'))}
+ catch(e){alert(e.message)}}
 async function createRecovery(){const cur=document.getElementById('recPin').value;
  if(!cur)return alert('Nhập PIN hiện tại để tạo mã khôi phục.');
  if(!confirm('Tạo mã khôi phục mới? Mã cũ (nếu có) sẽ hết hiệu lực ngay.'))return;
@@ -307,7 +317,9 @@ function renderAuth(){const fr=document.getElementById('firstRun');if(fr&&curren
  const mm=document.getElementById('mustChangeMsg');if(mm)mm.classList.toggle('hidden',!(currentUser&&currentUser.mustChange));
  if(currentUser&&currentUser.mustChange){const cp=document.getElementById('changePinBox');if(cp)cp.classList.remove('hidden')}
  const lt=document.getElementById('logoutTopBtn');if(lt)lt.classList.toggle('hidden',!currentUser);
- const wt=document.getElementById('whoTop');if(wt)wt.textContent=currentUser?('👤 '+currentUser.name):'';
+ const wt=document.getElementById('whoTop');if(wt)wt.textContent=currentUser?('👤 '+currentUser.name+' ('+currentUser.username+')'):'';
+ const cul=document.getElementById('currentUsernameLbl');if(cul)cul.textContent=currentUser?currentUser.username:'';
+ const nu=document.getElementById('newUsername');if(nu&&currentUser&&document.activeElement!==nu)nu.value=currentUser.username;
  const cs=Object.keys(CLASS_SUBJECTS);const ac=document.getElementById('accClass');if(ac)ac.innerHTML=cs.map(c=>'<option value="'+c+'">'+classLabel(c)+'</option>').join('');renderAccounts()}
 async function seedClassAccounts(){if(role!=='admin')return alert('Chỉ Admin được cấp tài khoản.');
  try{const j=await apiPost('/api/accounts',{action:'seed'});await loadState();alert('Đã tạo '+j.created+' tài khoản khung đang khóa (gvcn12a1…gvcn12a11, bcs12a1…bcs12a11). Admin bấm “Đặt PIN tạm” từng tài khoản để kích hoạt, bàn giao PIN riêng từng người; đăng nhập lần đầu app bắt đổi PIN.')}catch(e){alert(e.message)}}

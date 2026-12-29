@@ -1,0 +1,57 @@
+CẢNH BÁO SỚM TOÀN TRƯỜNG — BẢN NEON RIÊNG (GitHub + Vercel + Neon)
+Trung tâm GDNN – GDTX Ba Tri · 408 học viên 12A1–12A11
+
+Bản này lưu dữ liệu chung trên Neon riêng, phân quyền CHẶN Ở MÁY CHỦ:
+- Ban giám đốc/Admin: toàn trường 12A1–12A11, dự báo/nguy cơ cao/biện pháp,
+  cấp/khóa tài khoản, đổi lớp phụ trách GVCN, nhật ký phân quyền.
+- GVCN: máy chủ chỉ gửi dữ liệu lớp mình; nhập điểm HK1 (TX1–TX5/GK/CK),
+  tick 2 môn tự chọn riêng từng em (Toán + Ngữ văn bắt buộc), theo dõi HK2,
+  xuất báo cáo lớp mình. Ghi lớp khác sẽ bị máy chủ bỏ qua.
+- Ban cán sự: chỉ điểm danh/vi phạm lớp mình; máy chủ KHÔNG gửi bất kỳ
+  trường điểm nào (không ĐTB 10/11, không điểm môn, không dự báo).
+- Chưa đăng nhập: không nhận danh sách học viên hay điểm.
+
+DỮ LIỆU NẠP SẴN (máy chủ tự nạp vào Neon lần đầu chạy):
+408 em (12A1 33 · 12A2 44 · 12A3 41 · 12A4 31 · 12A5 38 · 12A6 46 ·
+12A7 43 · 12A8 34 · 12A9 34 · 12A10 34 · 12A11 30) + ĐTB cả năm lớp 10/11
+(402 em đủ cả hai; thiếu như bản xem thử). Đã loại 4 em đã nghỉ.
+Điểm HK1 lớp 12 để trống chờ nhập. GVCN 11 lớp đã nạp tên.
+
+THẦY TRIỂN KHAI (làm đúng thứ tự):
+1) Neon: tạo project MỚI riêng cho app này (region Singapore), ví dụ tên
+   canh-bao-som-toan-truong. KHÔNG dùng Neon hoclieudungchung.
+   (Không bắt buộc chạy SQL — app tự tạo bảng; muốn tạo trước thì mở
+   SQL Editor chạy file chay-trong-neon.sql.)
+2) GitHub: tạo repo mới, ví dụ canh-bao-som-toan-truong (Private càng tốt
+   vì có dữ liệu học viên phía máy chủ). Add file → Upload files → kéo
+   toàn bộ file/thư mục trong gói này (app, lib, public, package.json,
+   tsconfig.json, next.config.mjs; file .sql và HUONG-DAN.txt kéo hay
+   không cũng được) → Commit changes.
+3) Vercel: Add New → Project → Import repo vừa tạo.
+   Settings → Environment Variables thêm 2 biến:
+   - DATABASE_URL = chuỗi kết nối Neon RIÊNG ở bước 1 (dạng pooled).
+   - SESSION_SECRET = một chuỗi ngẫu nhiên dài thầy tự đặt (không gửi ai,
+     không chụp màn hình).
+   Rồi Deploy, chờ Ready.
+4) Mở trang Vercel: lần đầu Ban giám đốc tạo tài khoản Admin
+   (tên đăng nhập + PIN ít nhất 6 ký tự) → đăng nhập thấy đủ 408 em.
+5) Tab Phân quyền GVCN → "Tạo sẵn khung tài khoản 11 GVCN + 11 ban cán sự"
+   → bấm Đặt PIN từng tài khoản (gvcn12a1…gvcn12a11, bcs12a1…bcs12a11),
+   bàn giao PIN riêng từng người, không dùng PIN chung, không gửi nhóm.
+6) GVCN đăng nhập: chỉ thấy lớp mình → tab Nhập Excel/CSV → bấm nút
+   "File mẫu ĐÃ CÓ TÊN học viên" (file tự tạo đúng lớp mình) → điền
+   TX1–TX5/GK/CK → chọn file → Xem trước → Lưu. Tick 2 môn tự chọn
+   từng em ở cột ⭐. Mọi thay đổi tự lưu lên Neon (dòng "✅ Đã lưu Neon").
+
+KIỂM TRA ĐẠT:
+- Admin thấy 408 em, Tổng quan đủ 11 lớp + tên GVCN.
+- GVCN 12A3 (gvcn12a3) chỉ thấy 41 em lớp 12A3, không thấy lớp khác.
+- Ban cán sự 12A3 (bcs12a3) chỉ thấy điểm danh/vi phạm, không thấy điểm.
+- Nhập thử điểm 1 em, mở máy/trình duyệt khác đăng nhập lại thấy điểm đó.
+
+LƯU Ý:
+- Repo nên để Private. Không chia sẻ DATABASE_URL/SESSION_SECRET/PIN.
+- Admin và GVCN sửa cùng lúc: GVCN chỉ ghi lớp mình nên không đè lớp khác;
+  Admin lưu khi dữ liệu vừa đổi sẽ được nhắc tải lại trang.
+- Nút "Khôi phục danh sách chuẩn 408 em" (chỉ Admin) xóa điểm đã nhập
+  trên Neon, đưa về danh sách + ĐTB 10/11 ban đầu — cân nhắc trước khi bấm.

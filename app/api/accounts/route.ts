@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { audit, db, ensureSchema, getSession, hashPin } from "@/lib/server";
+import { audit, db, ensureSchema, getSession, hashPin, setSession } from "@/lib/server";
 import { CLASS_GVCN } from "@/lib/seed";
 
 export const dynamic = "force-dynamic";
@@ -36,8 +36,8 @@ export async function POST(req: Request) {
       const pin = String(body.pin || "");
       if (!name || !username || !role || pin.length < 6 || (role !== "admin" && !CLASS_GVCN[cls]))
         return NextResponse.json({ error: "Nhập đủ họ tên, tên đăng nhập, vai trò, lớp và PIN ít nhất 6 ký tự." }, { status: 400 });
-      const rows = await sql`INSERT INTO cbs_accounts (username, name, role, cls, pin_hash, active)
-        VALUES (${username}, ${name}, ${role}, ${cls}, ${hashPin(pin)}, true)
+      const rows = await sql`INSERT INTO cbs_accounts (username, name, role, cls, pin_hash, active, must_change_pin)
+        VALUES (${username}, ${name}, ${role}, ${cls}, ${hashPin(pin)}, true, true)
         ON CONFLICT (username) DO NOTHING RETURNING id`;
       if (!rows.length) return NextResponse.json({ error: "Tên đăng nhập đã tồn tại." }, { status: 409 });
       await audit(s.username, "Cấp tài khoản", username + " · " + role + " · " + (cls || "toàn trường"));
@@ -46,22 +46,31 @@ export async function POST(req: Request) {
     const id = Number(body.id || 0);
     if (!id) return NextResponse.json({ error: "Thiếu tài khoản." }, { status: 400 });
     if (act === "setPin") {
+      // Admin đặt PIN TẠM khi GVCN/ban cán sự quên PIN: người nhận đăng nhập là bị
+      // bắt đổi ngay; mã khôi phục cũ và mọi phiên đăng nhập cũ hết hiệu lực.
       const pin = String(body.pin || "");
-      if (pin.length < 6) return NextResponse.json({ error: "PIN ít nhất 6 ký tự." }, { status: 400 });
-      await sql`UPDATE cbs_accounts SET pin_hash = ${hashPin(pin)}, active = true WHERE id = ${id}`;
-      await audit(s.username, "Đặt lại PIN", "id " + id);
-      return NextResponse.json({ ok: true });
+      if (pin.length < 6) return NextResponse.json({ error: "PIN tạm ít nhất 6 ký tự." }, { status: 400 });
+      const target = await sql`SELECT username, name, role, cls FROM cbs_accounts WHERE id = ${id}`;
+      if (!target.length) return NextResponse.json({ error: "Không thấy tài khoản." }, { status: 404 });
+      const upd = await sql`UPDATE cbs_accounts SET pin_hash = ${hashPin(pin)}, active = true,
+        must_change_pin = ${id !== s.uid}, recovery_hash = '', login_fails = 0,
+        login_locked_until = NULL, reset_fails = 0, reset_locked_until = NULL,
+        auth_version = auth_version + 1 WHERE id = ${id} RETURNING auth_version`;
+      if (id === s.uid)
+        await setSession({ ...s, av: Number(upd[0].auth_version), mustChange: false });
+      await audit(s.username, "Đặt PIN tạm (quên PIN)", String(target[0].username));
+      return NextResponse.json({ ok: true, username: String(target[0].username) });
     }
     if (act === "toggle") {
       if (id === s.uid) return NextResponse.json({ error: "Không tự khóa tài khoản đang đăng nhập." }, { status: 400 });
-      await sql`UPDATE cbs_accounts SET active = NOT active WHERE id = ${id}`;
+      await sql`UPDATE cbs_accounts SET active = NOT active, auth_version = auth_version + 1 WHERE id = ${id}`;
       await audit(s.username, "Khóa/mở tài khoản", "id " + id);
       return NextResponse.json({ ok: true });
     }
     if (act === "changeClass") {
       const cls = String(body.cls || "");
       if (!CLASS_GVCN[cls]) return NextResponse.json({ error: "Lớp không hợp lệ." }, { status: 400 });
-      await sql`UPDATE cbs_accounts SET cls = ${cls} WHERE id = ${id} AND role <> 'admin'`;
+      await sql`UPDATE cbs_accounts SET cls = ${cls}, auth_version = auth_version + 1 WHERE id = ${id} AND role <> 'admin'`;
       await audit(s.username, "Đổi lớp phụ trách", "id " + id + " → " + cls);
       return NextResponse.json({ ok: true });
     }

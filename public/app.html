@@ -66,8 +66,30 @@ details.sample summary{cursor:pointer}
 <div id="loginBox" class="hidden"><div class="row" id="loginFormRow">
 <div><label>Tên đăng nhập</label><input id="loginUser" autocomplete="username" placeholder="admin / gvcn12a3 / bcs12a3"></div>
 <div><label>Mã PIN/mật khẩu</label><input id="loginPin" type="password" autocomplete="current-password"></div>
-<button onclick="login()">Đăng nhập</button><button class="alt hidden" id="logoutBtn" onclick="logout()">Đăng xuất</button>
+<button onclick="login()">Đăng nhập</button><button class="alt" type="button" onclick="toggleForgot()">❓ Quên PIN?</button><button class="alt hidden" id="logoutBtn" onclick="logout()">Đăng xuất</button>
 <span id="roleInfo"><b>Chưa đăng nhập — chưa hiển thị điểm.</b></span></div>
+<div id="forgotBox" class="hidden" style="margin-top:12px;border:1px solid #e6c65c;background:#fff8e1;border-radius:10px;padding:12px">
+<b>❓ Quên PIN — đặt lại bằng mã khôi phục</b>
+<p><small>Chỉ đặt lại được khi có <b>mã khôi phục dùng 1 lần</b> của chính tài khoản (tạo lúc còn đăng nhập, ghi ra giấy cất riêng). <b>GVCN/ban cán sự chưa có mã:</b> liên hệ Ban giám đốc/Admin — Admin vào tab <b>👥 Phân quyền GVCN</b> bấm <b>Đặt PIN tạm</b> cho tài khoản của mình, đăng nhập bằng PIN tạm rồi app bắt đổi thành PIN riêng ngay. Không ai đặt lại được chỉ bằng tên đăng nhập.</small></p>
+<div class="row"><div><label>Tên đăng nhập</label><input id="forgotUser" autocomplete="username" placeholder="admin / gvcn12a3"></div>
+<div><label>Mã khôi phục</label><input id="forgotCode" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX"></div>
+<div><label>PIN mới (ít nhất 6 ký tự)</label><input id="forgotPin" type="password" autocomplete="new-password"></div>
+<div><label>Nhập lại PIN mới</label><input id="forgotPin2" type="password" autocomplete="new-password"></div>
+<button onclick="forgotReset()">Đặt lại PIN</button></div></div>
+<div id="accountBox" class="hidden" style="margin-top:10px">
+<div class="row"><button class="alt" type="button" onclick="toggleChangePin()">🔑 Đổi PIN của tôi</button>
+<button class="alt" type="button" onclick="toggleRecovery()">🛟 Tạo mã khôi phục quên PIN</button>
+<span id="mustChangeMsg" class="hidden" style="color:#c62828;font-weight:800">⚠ Đây là PIN tạm do Admin đặt — đổi thành PIN của mình ngay mới xem được dữ liệu.</span></div>
+<div id="changePinBox" class="hidden" style="margin-top:10px"><div class="row">
+<div><label>PIN hiện tại / PIN tạm</label><input id="curPin" type="password" autocomplete="current-password"></div>
+<div><label>PIN mới (ít nhất 6 ký tự, nên có chữ + số)</label><input id="newPin" type="password" autocomplete="new-password"></div>
+<div><label>Nhập lại PIN mới</label><input id="newPin2" type="password" autocomplete="new-password"></div>
+<button onclick="changeMyPin()">Đổi PIN</button></div></div>
+<div id="recoveryBox" class="hidden" style="margin-top:10px"><div class="row">
+<div><label>Nhập PIN hiện tại để tạo mã</label><input id="recPin" type="password" autocomplete="current-password"></div>
+<button onclick="createRecovery()">Tạo mã khôi phục mới</button></div>
+<p><small>Mã hiện <b>đúng 1 lần</b>, dùng được 1 lần khi quên PIN. Ghi ra giấy cất riêng, không chụp gửi nhóm. Tạo mã mới thì mã cũ hết hiệu lực. Đổi PIN cũng làm mã cũ hết hiệu lực — tạo lại mã sau khi đổi PIN.</small></p>
+<div id="recoveryOut" style="font-size:22px;font-weight:900;letter-spacing:.08em"></div></div></div>
 <p id="loginHelp"><small><b>Ban giám đốc/Admin:</b> toàn trường, cấp/khóa tài khoản, phân lớp cho GVCN. <b>GVCN:</b> chỉ lớp được phân công, nhập điểm/tick 4 môn/xem dự báo lớp mình. <b>Ban cán sự:</b> chỉ điểm danh/vi phạm lớp mình, không thấy điểm, dự báo hay báo cáo điểm. Tài khoản và dữ liệu lưu trên Neon riêng; máy chủ chỉ trả dữ liệu đúng lớp của GVCN, ban cán sự không nhận bất kỳ trường điểm nào.</small></p></div></section>
 
 <nav id="tabs" class="noprint">
@@ -170,13 +192,14 @@ details.sample summary{cursor:pointer}
 <li>HK2: vắng không phép ≥ 3 buổi hoặc vi phạm ≥ 2 lần hoặc điểm TX/thi thử giảm ≥ 1,00 so với HK1 → nâng cảnh báo, GVCN ghi liên hệ gia đình.</li></ul></section>
 <section id="phanquyen" class="tab card hidden"><h2>👥 Ban giám đốc/Admin phân quyền</h2>
 <p>Admin cấp tài khoản cho từng GVCN và ban cán sự, gán đúng một lớp phụ trách, khóa/mở hoặc đặt lại PIN. GVCN không tự đổi lớp; muốn chuyển lớp, Admin đổi tại đây. Khi đổi GVCN của lớp, tên hiển thị trong báo cáo cũng cập nhật.</p>
+<p><b>🔑 GVCN/ban cán sự quên PIN:</b> bấm <b>Đặt PIN tạm</b> ở đúng tài khoản → bàn giao PIN tạm riêng cho người đó → họ đăng nhập là app bắt đổi thành PIN của mình ngay mới xem được dữ liệu (Admin không biết PIN thật của họ). Ai đã tự tạo <b>mã khôi phục</b> thì bấm <b>Quên PIN?</b> ở màn hình đăng nhập để tự đặt lại. <b>Admin quên PIN:</b> dùng mã khôi phục của Admin; mất cả mã thì chủ tài khoản Vercel đặt khóa khẩn cấp theo hướng dẫn trong gói (HUONG-DAN.txt).</p>
 <div class="row noprint"><div><label>Họ tên</label><input id="accName"></div>
 <div><label>Tên đăng nhập</label><input id="accUser" placeholder="gvcn12a3"></div>
 <div><label>Vai trò</label><select id="accRole"><option value="gvcn">GVCN — chỉ lớp mình</option><option value="bcs">Ban cán sự — không thấy điểm</option><option value="admin">Ban giám đốc/Admin — toàn trường</option></select></div>
 <div><label>Lớp phụ trách</label><select id="accClass"></select></div>
 <div><label>PIN tạm (ít nhất 6 ký tự)</label><input id="accPin" type="password"></div>
 <button onclick="createAccount()">Cấp tài khoản</button></div>
-<p><button class="alt" onclick="seedClassAccounts()">Tạo sẵn khung tài khoản 11 GVCN + 11 ban cán sự</button> <small>Chỉ tạo tên đăng nhập/lớp, PIN để trống và tài khoản đang khóa; Admin bấm “Đặt PIN” từng tài khoản trước khi bàn giao. Không dùng PIN chung.</small></p>
+<p><button class="alt" onclick="seedClassAccounts()">Tạo sẵn khung tài khoản 11 GVCN + 11 ban cán sự</button> <small>Chỉ tạo tên đăng nhập/lớp, PIN để trống và tài khoản đang khóa; Admin bấm “Đặt PIN tạm” từng tài khoản trước khi bàn giao; đăng nhập lần đầu app bắt đổi PIN. Không dùng PIN chung.</small></p>
 <div class="scroll"><table id="tblAccounts"></table></div>
 <h3>Nhật ký phân quyền</h3><div class="scroll"><table id="tblAudit"></table></div></section>
 </main>
@@ -217,6 +240,7 @@ function showAuthState(a){const fr=document.getElementById('firstRun'),lb=docume
  if(a.hasAdmin){fr.classList.add('hidden');lb.classList.remove('hidden')}
  else{fr.classList.remove('hidden');lb.classList.add('hidden')}}
 async function loadState(announce){const r=await fetch('/api/state',{cache:'no-store'});const j=await r.json().catch(()=>({}));
+ if(!r.ok&&j.mustChange&&j.user){currentUser=j.user;role=j.user.role;myClass=j.user.cls||'';DB.students=[];DB.tracks=[];applyRole();return false}
  if(!r.ok){currentUser=null;role='';myClass='';const a=await (await fetch('/api/auth',{cache:'no-store'})).json().catch(()=>({error:'Không kết nối được máy chủ.'}));
   showAuthState(a);applyRole();return false}
  currentUser=j.user;role=j.user.role;myClass=j.user.cls||'';stateVersion=j.version;
@@ -238,6 +262,36 @@ async function setupAdmin(){const name=document.getElementById('setupName').valu
  try{await apiPost('/api/auth',{action:'setup',name,username:u,pin});alert('Đã tạo Admin/Ban giám đốc và đăng nhập. Danh sách chuẩn 408 em đã nạp sẵn trên Neon.');await loadState()}catch(e){alert(e.message)}}
 async function login(){const u=document.getElementById('loginUser').value.trim().toLowerCase(),pin=document.getElementById('loginPin').value;
  try{await apiPost('/api/auth',{username:u,pin});document.getElementById('loginPin').value='';await loadState()}catch(e){alert(e.message)}}
+function toggleForgot(){document.getElementById('forgotBox').classList.toggle('hidden');
+ const u=document.getElementById('loginUser').value.trim();if(u)document.getElementById('forgotUser').value=u}
+async function forgotReset(){const u=document.getElementById('forgotUser').value.trim().toLowerCase(),
+ code=document.getElementById('forgotCode').value.trim(),pin=document.getElementById('forgotPin').value,pin2=document.getElementById('forgotPin2').value;
+ if(!u||!code||pin.length<6)return alert('Nhập tên đăng nhập, mã khôi phục và PIN mới ít nhất 6 ký tự.');
+ if(pin!==pin2)return alert('PIN mới nhập lại chưa khớp.');
+ try{const j=await apiPost('/api/auth',{action:'forgotReset',username:u,recoveryCode:code,newPin:pin});
+  ['forgotCode','forgotPin','forgotPin2'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('loginUser').value=u;
+  alert('Đã đặt lại PIN cho '+u+'. Mã khôi phục vừa dùng đã hết hiệu lực. Đăng nhập bằng PIN mới, rồi bấm “Tạo mã khôi phục” để có mã mới.'
+   +(j.viaEnv?'\n\n⚠ Vừa dùng khóa khẩn cấp CBS_ADMIN_RECOVERY_SECRET: vào Vercel xóa biến này rồi Redeploy ngay.':''))}
+ catch(e){alert(e.message)}}
+function toggleChangePin(){document.getElementById('changePinBox').classList.toggle('hidden')}
+function toggleRecovery(){document.getElementById('recoveryBox').classList.toggle('hidden')}
+async function changeMyPin(){const cur=document.getElementById('curPin').value,pin=document.getElementById('newPin').value,pin2=document.getElementById('newPin2').value;
+ if(!cur||pin.length<6)return alert('Nhập PIN hiện tại/PIN tạm và PIN mới ít nhất 6 ký tự.');
+ if(pin!==pin2)return alert('PIN mới nhập lại chưa khớp.');if(pin===cur)return alert('PIN mới phải khác PIN hiện tại/PIN tạm.');
+ try{await apiPost('/api/auth',{action:'changePin',currentPin:cur,newPin:pin});
+  ['curPin','newPin','newPin2'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('changePinBox').classList.add('hidden');
+  alert('Đã đổi PIN. Các máy đang đăng nhập bằng PIN cũ đã bị đăng xuất. Bấm “Tạo mã khôi phục” để ghi mã mới phòng khi quên.');
+  await loadState()}catch(e){alert(e.message)}}
+async function createRecovery(){const cur=document.getElementById('recPin').value;
+ if(!cur)return alert('Nhập PIN hiện tại để tạo mã khôi phục.');
+ if(!confirm('Tạo mã khôi phục mới? Mã cũ (nếu có) sẽ hết hiệu lực ngay.'))return;
+ try{const j=await apiPost('/api/auth',{action:'createRecovery',currentPin:cur});
+  document.getElementById('recPin').value='';
+  document.getElementById('recoveryOut').textContent=j.recoveryCode;
+  alert('Mã khôi phục của '+currentUser.username+':\n\n'+j.recoveryCode+'\n\nGhi ra giấy cất riêng ngay — app chỉ hiện 1 lần, không xem lại được. Quên PIN thì bấm “Quên PIN?” nhập mã này.')}
+ catch(e){alert(e.message)}}
 function goHome(){tab('tongquan');window.scrollTo({top:0,behavior:'smooth'})}
 async function logout(){if(currentUser&&!confirm('Đăng xuất khỏi app Cảnh báo sớm?'))return;await fetch('/api/auth',{method:'DELETE'});currentUser=null;role='';myClass='';DB.students=[];DB.tracks=[];DB.accounts=[];document.getElementById('loginPin').value='';await loadState();tab('tongquan');window.scrollTo({top:0,behavior:'smooth'})}
 function renderAuth(){const fr=document.getElementById('firstRun');if(fr&&currentUser)fr.classList.add('hidden');
@@ -248,26 +302,34 @@ function renderAuth(){const fr=document.getElementById('firstRun');if(fr&&curren
  else{const lfr=document.getElementById('loginFormRow');if(lfr)lfr.classList.remove('hidden');
   const lh=document.getElementById('loginHelp');if(lh)lh.classList.remove('hidden')}
  document.getElementById('logoutBtn').classList.toggle('hidden',!currentUser);
+ const ab=document.getElementById('accountBox');if(ab)ab.classList.toggle('hidden',!currentUser);
+ const fb=document.getElementById('forgotBox');if(fb&&currentUser)fb.classList.add('hidden');
+ const mm=document.getElementById('mustChangeMsg');if(mm)mm.classList.toggle('hidden',!(currentUser&&currentUser.mustChange));
+ if(currentUser&&currentUser.mustChange){const cp=document.getElementById('changePinBox');if(cp)cp.classList.remove('hidden')}
  const lt=document.getElementById('logoutTopBtn');if(lt)lt.classList.toggle('hidden',!currentUser);
  const wt=document.getElementById('whoTop');if(wt)wt.textContent=currentUser?('👤 '+currentUser.name):'';
  const cs=Object.keys(CLASS_SUBJECTS);const ac=document.getElementById('accClass');if(ac)ac.innerHTML=cs.map(c=>'<option value="'+c+'">'+classLabel(c)+'</option>').join('');renderAccounts()}
 async function seedClassAccounts(){if(role!=='admin')return alert('Chỉ Admin được cấp tài khoản.');
- try{const j=await apiPost('/api/accounts',{action:'seed'});await loadState();alert('Đã tạo '+j.created+' tài khoản khung đang khóa (gvcn12a1…gvcn12a11, bcs12a1…bcs12a11). Admin bấm “Đặt PIN” từng tài khoản để kích hoạt, bàn giao PIN riêng từng người.')}catch(e){alert(e.message)}}
+ try{const j=await apiPost('/api/accounts',{action:'seed'});await loadState();alert('Đã tạo '+j.created+' tài khoản khung đang khóa (gvcn12a1…gvcn12a11, bcs12a1…bcs12a11). Admin bấm “Đặt PIN tạm” từng tài khoản để kích hoạt, bàn giao PIN riêng từng người; đăng nhập lần đầu app bắt đổi PIN.')}catch(e){alert(e.message)}}
 async function createAccount(){if(role!=='admin')return alert('Chỉ Admin được cấp tài khoản.');
  const name=document.getElementById('accName').value.trim(),u=document.getElementById('accUser').value.trim().toLowerCase(),r=document.getElementById('accRole').value,cls=r==='admin'?'':document.getElementById('accClass').value,pin=document.getElementById('accPin').value;
  if(!name||!u||pin.length<6)return alert('Nhập họ tên, tên đăng nhập và PIN tạm ít nhất 6 ký tự.');
  try{await apiPost('/api/accounts',{action:'create',name,username:u,role:r,cls,pin});
-  if(r==='gvcn'){DB.gvcnByClass[cls]=name;save()} await loadState();alert('Đã cấp tài khoản '+u+'.')}catch(e){alert(e.message)}}
+  if(r==='gvcn'){DB.gvcnByClass[cls]=name;save()} await loadState();alert('Đã cấp tài khoản '+u+' bằng PIN tạm. Người nhận đăng nhập sẽ bị bắt đổi thành PIN của mình ngay.')}catch(e){alert(e.message)}}
 function renderAccounts(){const el=document.getElementById('tblAccounts');if(!el)return;
  if(role!=='admin'){el.innerHTML='';document.getElementById('tblAudit').innerHTML='';return}
  const roleName={admin:'Ban giám đốc/Admin',gvcn:'GVCN',bcs:'Ban cán sự'};
- el.innerHTML='<tr><th>Họ tên</th><th>Đăng nhập</th><th>Vai trò</th><th>Lớp phụ trách</th><th>Trạng thái</th><th>Thao tác</th></tr>'+DB.accounts.map(a=>'<tr><td><b>'+a.name+'</b></td><td>'+a.username+'</td><td>'+roleName[a.role]+'</td><td>'+(a.role==='admin'?'Toàn trường':'<select onchange="changeAccountClass('+a.id+',this.value)">'+Object.keys(CLASS_SUBJECTS).map(c=>'<option value="'+c+'"'+(c===a.cls?' selected':'')+'>'+classLabel(c)+'</option>').join('')+'</select>')+'</td><td>'+(a.active&&a.hasPin?'🟢 Đang hoạt động':'🔒 Khóa/chưa đặt PIN')+'</td><td><button class="alt" onclick="resetPin('+a.id+')">Đặt PIN</button> <button class="alt" onclick="toggleAccount('+a.id+')"> '+(a.active?'Khóa':'Mở')+'</button></td></tr>').join('');
+ el.innerHTML='<tr><th>Họ tên</th><th>Đăng nhập</th><th>Vai trò</th><th>Lớp phụ trách</th><th>Trạng thái</th><th>Thao tác</th></tr>'+DB.accounts.map(a=>'<tr><td><b>'+a.name+'</b></td><td>'+a.username+'</td><td>'+roleName[a.role]+'</td><td>'+(a.role==='admin'?'Toàn trường':'<select onchange="changeAccountClass('+a.id+',this.value)">'+Object.keys(CLASS_SUBJECTS).map(c=>'<option value="'+c+'"'+(c===a.cls?' selected':'')+'>'+classLabel(c)+'</option>').join('')+'</select>')+'</td><td>'+(!a.active||!a.hasPin?'🔒 Khóa/chưa đặt PIN':a.mustChange?'🟠 PIN tạm — chờ đổi':'🟢 Đang hoạt động')+(a.hasRecovery?'<br><small>🛟 Có mã khôi phục</small>':'')+'</td><td><button class="alt" onclick="resetPin('+a.id+')">Đặt PIN tạm</button> <button class="alt" onclick="toggleAccount('+a.id+')"> '+(a.active?'Khóa':'Mở')+'</button></td></tr>').join('');
  document.getElementById('tblAudit').innerHTML='<tr><th>Thời gian</th><th>Người thực hiện</th><th>Việc</th><th>Chi tiết</th></tr>'+DB.audit.slice(0,100).map(x=>'<tr><td>'+x.at+'</td><td>'+x.by+'</td><td>'+x.action+'</td><td>'+x.detail+'</td></tr>').join('')}
 async function changeAccountClass(id,cls){if(role!=='admin')return;const a=DB.accounts.find(x=>x.id===id);
  try{await apiPost('/api/accounts',{action:'changeClass',id,cls});
   if(a&&a.role==='gvcn'){DB.gvcnByClass[cls]=a.name;save()} await loadState()}catch(e){alert(e.message)}}
-async function resetPin(id){if(role!=='admin')return;const a=DB.accounts.find(x=>x.id===id);const pin=prompt('Đặt PIN mới cho '+(a?a.username:id)+' (ít nhất 6 ký tự). Bàn giao riêng, không gửi chung nhóm.');if(!pin)return;if(pin.length<6)return alert('PIN ít nhất 6 ký tự.');
- try{await apiPost('/api/accounts',{action:'setPin',id,pin});await loadState();alert('Đã đặt PIN và kích hoạt '+(a?a.username:id)+'.')}catch(e){alert(e.message)}}
+async function resetPin(id){if(role!=='admin')return;const a=DB.accounts.find(x=>x.id===id);const who=a?a.username:id;
+ const pin=prompt('Đặt PIN TẠM cho '+who+' (ít nhất 6 ký tự) — dùng khi người này quên PIN.\nĐăng nhập bằng PIN tạm sẽ bị bắt đổi thành PIN riêng ngay; phiên đăng nhập cũ và mã khôi phục cũ hết hiệu lực.\nBàn giao riêng từng người, không gửi chung nhóm.');if(!pin)return;
+ if(pin.length<6)return alert('PIN tạm ít nhất 6 ký tự.');
+ const pin2=prompt('Nhập lại PIN tạm cho '+who+' để tránh gõ nhầm:');if(pin2!==pin)return alert('PIN tạm nhập lại chưa khớp, chưa đặt.');
+ try{await apiPost('/api/accounts',{action:'setPin',id,pin});await loadState();
+  alert('Đã đặt PIN tạm cho '+who+'. Dặn người nhận: đăng nhập bằng PIN tạm → đổi thành PIN của mình ngay → tạo mã khôi phục ghi cất riêng.')}catch(e){alert(e.message)}}
 async function toggleAccount(id){if(role!=='admin')return;
  try{await apiPost('/api/accounts',{action:'toggle',id});await loadState()}catch(e){alert(e.message)}}
 function dtb12(s){if(s.dtbHK2!=null)return (s.dtbHK1+2*s.dtbHK2)/3;return s.dtbHK1}
@@ -374,7 +436,8 @@ function tab(t){document.querySelectorAll('.tab').forEach(e=>e.classList.add('hi
 function applyRole(){const bcs=role==='bcs',logged=!!currentUser;document.body.classList.toggle('logged-out',!logged);const sb=document.getElementById('sampleBanner');if(sb)sb.classList.toggle('hidden',!logged);
  document.getElementById('roleInfo').innerHTML=!logged?'<b>Chưa đăng nhập — chưa hiển thị điểm.</b>':bcs?'Đang đăng nhập: <b>'+currentUser.name+' — Ban cán sự '+classLabel(myClass)+'</b> — không hiển thị điểm.':
    role==='gvcn'?'Đang đăng nhập: <b>'+currentUser.name+' — GVCN '+classLabel(myClass)+'</b> — chỉ lớp mình.':'Đang đăng nhập: <b>'+currentUser.name+' — Ban giám đốc/Admin</b> — cả trường (12A1–12A11).';
- document.getElementById('tabs').classList.toggle('hidden',!logged);
+ document.getElementById('tabs').classList.toggle('hidden',!logged||!!(currentUser&&currentUser.mustChange));
+ if(currentUser&&currentUser.mustChange){document.querySelectorAll('.tab').forEach(e=>e.classList.add('hidden'));renderAuth();return}
  ['tongquan','hocvien','nhap','phantich','bienphap','kiemchung'].forEach(id=>document.querySelector('[data-t="'+id+'"]').classList.toggle('hidden',bcs||!logged));
  document.querySelector('[data-t="phanquyen"]').classList.toggle('hidden',role!=='admin');
  document.getElementById('hk2Teacher').classList.toggle('hidden',bcs||!logged);

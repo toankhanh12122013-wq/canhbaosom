@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { seedState } from "./seed";
 
 export type Role = "admin" | "gvcn" | "bcs";
-export type Session = { uid: number; username: string; name: string; role: Role; cls: string };
+export type Session = { uid: number; username: string; name: string; role: Role; cls: string; av?: number; mustChange?: boolean };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyState = any;
 
@@ -27,6 +27,14 @@ export function ensureSchema() {
       await sql`CREATE TABLE IF NOT EXISTS cbs_state (
         id INT PRIMARY KEY, data JSONB NOT NULL, version INT NOT NULL DEFAULT 1,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_by TEXT NOT NULL DEFAULT '')`;
+      // Cột quên/đặt lại PIN (thêm an toàn cho Neon đã chạy, không mất dữ liệu).
+      await sql`ALTER TABLE cbs_accounts ADD COLUMN IF NOT EXISTS must_change_pin BOOLEAN NOT NULL DEFAULT false`;
+      await sql`ALTER TABLE cbs_accounts ADD COLUMN IF NOT EXISTS auth_version INT NOT NULL DEFAULT 1`;
+      await sql`ALTER TABLE cbs_accounts ADD COLUMN IF NOT EXISTS recovery_hash TEXT NOT NULL DEFAULT ''`;
+      await sql`ALTER TABLE cbs_accounts ADD COLUMN IF NOT EXISTS login_fails INT NOT NULL DEFAULT 0`;
+      await sql`ALTER TABLE cbs_accounts ADD COLUMN IF NOT EXISTS login_locked_until TIMESTAMPTZ`;
+      await sql`ALTER TABLE cbs_accounts ADD COLUMN IF NOT EXISTS reset_fails INT NOT NULL DEFAULT 0`;
+      await sql`ALTER TABLE cbs_accounts ADD COLUMN IF NOT EXISTS reset_locked_until TIMESTAMPTZ`;
       await sql`CREATE TABLE IF NOT EXISTS cbs_audit (
         id SERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(),
         by_user TEXT NOT NULL DEFAULT '', action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '')`;
@@ -51,6 +59,22 @@ export function verifyPin(pin: string, stored: string) {
   const cand = crypto.scryptSync(pin, salt, 64);
   const exp = Buffer.from(hash, "hex");
   return cand.length === exp.length && crypto.timingSafeEqual(cand, exp);
+}
+
+// Mã khôi phục dùng 1 lần: chỉ lưu bản băm scrypt trong Neon, hiện đúng 1 lần cho chủ tài khoản.
+export function normalizeRecovery(code: string) {
+  return String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+export function makeRecoveryCode() {
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // bỏ ký tự dễ nhầm 0/O, 1/I/L
+  const bytes = crypto.randomBytes(16);
+  const raw = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+  return raw.replace(/(.{4})(?=.)/g, "$1-");
+}
+export function secretEquals(a: string, b: string) {
+  const ha = crypto.createHash("sha256").update(String(a)).digest();
+  const hb = crypto.createHash("sha256").update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
 }
 
 function secret() {
@@ -79,7 +103,17 @@ export async function getSession(): Promise<Session | null> {
   try {
     const s = JSON.parse(Buffer.from(payload, "base64url").toString());
     if (!s.exp || s.exp < Date.now()) return null;
-    return { uid: s.uid, username: s.username, name: s.name, role: s.role, cls: s.cls || "" };
+    // Đối chiếu Neon: PIN vừa đặt lại / tài khoản bị khóa / đổi lớp thì phiên cũ hết hiệu lực ngay.
+    await ensureSchema();
+    const sql = db();
+    const rows = await sql`SELECT username, name, role, cls, active, auth_version, must_change_pin
+      FROM cbs_accounts WHERE id = ${Number(s.uid)}`;
+    if (!rows.length || !rows[0].active) return null;
+    const av = Number(rows[0].auth_version || 1);
+    if (Number(s.av || 1) !== av) return null;
+    return { uid: Number(s.uid), username: String(rows[0].username), name: String(rows[0].name),
+      role: rows[0].role as Role, cls: String(rows[0].cls || ""), av,
+      mustChange: Boolean(rows[0].must_change_pin) };
   } catch { return null; }
 }
 

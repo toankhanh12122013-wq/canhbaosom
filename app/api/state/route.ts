@@ -7,15 +7,19 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 });
+  if (s.mustChange) return NextResponse.json(
+    { error: "PIN tạm: đổi thành PIN của mình trước khi xem dữ liệu.", mustChange: true, user: s }, { status: 403 });
   try {
     const { data, version } = await readState();
     const out: Record<string, unknown> = { user: s, version, data: filterForRole(data, s) };
     if (s.role === "admin") {
       const sql = db();
-      const accs = await sql`SELECT id, username, name, role, cls, active, (pin_hash <> '') AS has_pin
+      const accs = await sql`SELECT id, username, name, role, cls, active, (pin_hash <> '') AS has_pin,
+        must_change_pin, (recovery_hash <> '') AS has_recovery
         FROM cbs_accounts ORDER BY role, cls, username`;
       out.accounts = accs.map((a) => ({ id: Number(a.id), username: a.username, name: a.name,
-        role: a.role, cls: a.cls, active: a.active, hasPin: a.has_pin }));
+        role: a.role, cls: a.cls, active: a.active, hasPin: a.has_pin,
+        mustChange: a.must_change_pin, hasRecovery: a.has_recovery }));
       const logs = await sql`SELECT at, by_user, action, detail FROM cbs_audit ORDER BY id DESC LIMIT 100`;
       out.audit = logs.map((l) => ({ at: new Date(l.at as string).toLocaleString("vi-VN"),
         by: l.by_user, action: l.action, detail: l.detail }));
@@ -29,6 +33,8 @@ export async function GET() {
 export async function POST(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 });
+  if (s.mustChange) return NextResponse.json(
+    { error: "PIN tạm: đổi thành PIN của mình trước khi ghi dữ liệu.", mustChange: true, user: s }, { status: 403 });
   try {
     const body = await req.json();
     if (body.action === "reset") {

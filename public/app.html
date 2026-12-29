@@ -24,10 +24,15 @@ th{background:#e8f0f8}.scroll{overflow:auto;max-height:560px}
 .badge{padding:3px 9px;border-radius:99px;color:#fff;font-weight:800;white-space:nowrap}.b-red{background:var(--red)}.b-amber{background:var(--amber)}.b-green{background:var(--green)}.b-grey{background:#607d8b}
 .bar{height:14px;background:#e3ebf5;border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--blue)}
 small{color:#526b82}.hidden{display:none!important}.formula{background:#eef5fc;border-left:5px solid var(--blue);padding:12px;border-radius:8px;line-height:1.7}
-@media print{nav,.noprint,header p{display:none}body{background:#fff}.card{box-shadow:none}}
+.topbar{position:sticky;top:0;z-index:50;background:#083b68;padding:8px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.topbar button{background:#fff;color:var(--blue)}
+.topbar button.danger{background:var(--red);color:#fff}
+.topbar .who{color:#fff;font-weight:650;margin-left:auto}
+@media print{nav,.noprint,.topbar,header p{display:none}body{background:#fff}.card{box-shadow:none}}
 </style></head><body>
 <header><h1>🚨 Cảnh báo sớm toàn trường — sau thi học kì 1</h1>
 <p>Trung tâm GDNN – GDTX Ba Tri · ĐTB cả năm lớp 10, ĐTB cả năm lớp 11, điểm HK1 lớp 12 đầy đủ cột · Dự báo tốt nghiệp · Biện pháp · Theo dõi HK2</p></header>
+<div class="topbar noprint"><button onclick="goHome()">🏠 Trang chủ</button><button class="danger hidden" id="logoutTopBtn" onclick="logout()">🚪 Đăng xuất</button><span class="who" id="whoTop"></span></div>
 <div class="sample">✅ ĐÃ NẠP DANH SÁCH CHUẨN: <b>408 học viên lớp 12A1–12A11</b> + ĐTB cả năm lớp 10, lớp 11 từng em (402 em đủ cả hai; 3 em thiếu ĐTB lớp 10, 3 em chưa có ĐTB 10/11 trong file). Đã loại 4 em có trong file điểm cũ nhưng không còn trong danh sách chuẩn. <b>Điểm HK1 lớp 12 để trống chờ nhập</b> TX1–TX5/GK/CK từng môn (tab Nhập Excel/CSV) nên hiện mọi em đều 🟠 vàng “thiếu dữ liệu”, chưa kết luận nguy cơ. Môn học từng lớp nạp theo ảnh thầy gửi; 4 môn thi xét riêng từng em: <b>Toán học + Ngữ văn bắt buộc 100%</b>, còn <b>2 môn tự chọn tick riêng cho từng em</b> ở cột ⭐ trong bảng Học viên &amp; dự báo (không tick chung cả lớp, không tick sẵn). Chưa tick đủ 2 môn tự chọn thì app báo “chưa chọn đủ môn thi”, chưa dự báo ĐXTN cho em đó. Đã nạp <b>GVCN 12A1–12A11</b> (hiện ở ô chọn lớp, bảng Tổng quan theo lớp, hồ sơ từng em và file báo cáo CSV). Đăng nhập mới xem được dữ liệu; Admin phân quyền GVCN/ban cán sự. Dữ liệu lưu chung trên Neon riêng của app, phân quyền ở máy chủ: Ban giám đốc toàn trường, GVCN chỉ lớp mình, ban cán sự không nhận điểm.</div>
 <main>
 <section class="card" id="loginCard"><h2>🔐 Đăng nhập theo phân quyền</h2>
@@ -45,6 +50,7 @@ small{color:#526b82}.hidden{display:none!important}.formula{background:#eef5fc;b
 <p><small><b>Ban giám đốc/Admin:</b> toàn trường, cấp/khóa tài khoản, phân lớp cho GVCN. <b>GVCN:</b> chỉ lớp được phân công, nhập điểm/tick 4 môn/xem dự báo lớp mình. <b>Ban cán sự:</b> chỉ điểm danh/vi phạm lớp mình, không thấy điểm, dự báo hay báo cáo điểm. Tài khoản và dữ liệu lưu trên Neon riêng; máy chủ chỉ trả dữ liệu đúng lớp của GVCN, ban cán sự không nhận bất kỳ trường điểm nào.</small></p></div></section>
 
 <nav id="tabs" class="noprint">
+<button onclick="goHome()">🏠 Trang chủ</button>
 <button data-t="tongquan" class="on" onclick="tab('tongquan')">📊 Tổng quan</button>
 <button data-t="hocvien" onclick="tab('hocvien')">🎓 Học viên &amp; dự báo</button>
 <button data-t="nhap" onclick="tab('nhap')">📥 Nhập Excel/CSV</button>
@@ -204,9 +210,12 @@ async function setupAdmin(){const name=document.getElementById('setupName').valu
  try{await apiPost('/api/auth',{action:'setup',name,username:u,pin});alert('Đã tạo Admin/Ban giám đốc và đăng nhập. Danh sách chuẩn 408 em đã nạp sẵn trên Neon.');await loadState()}catch(e){alert(e.message)}}
 async function login(){const u=document.getElementById('loginUser').value.trim().toLowerCase(),pin=document.getElementById('loginPin').value;
  try{await apiPost('/api/auth',{username:u,pin});document.getElementById('loginPin').value='';await loadState()}catch(e){alert(e.message)}}
-async function logout(){await fetch('/api/auth',{method:'DELETE'});currentUser=null;role='';myClass='';DB.students=[];DB.tracks=[];DB.accounts=[];applyRole()}
+function goHome(){tab('tongquan');window.scrollTo({top:0,behavior:'smooth'})}
+async function logout(){if(currentUser&&!confirm('Đăng xuất khỏi app Cảnh báo sớm?'))return;await fetch('/api/auth',{method:'DELETE'});currentUser=null;role='';myClass='';DB.students=[];DB.tracks=[];DB.accounts=[];document.getElementById('loginPin').value='';applyRole();tab('tongquan');window.scrollTo({top:0,behavior:'smooth'})}
 function renderAuth(){const fr=document.getElementById('firstRun');if(fr&&currentUser)fr.classList.add('hidden');
  document.getElementById('logoutBtn').classList.toggle('hidden',!currentUser);
+ const lt=document.getElementById('logoutTopBtn');if(lt)lt.classList.toggle('hidden',!currentUser);
+ const wt=document.getElementById('whoTop');if(wt)wt.textContent=currentUser?('👤 '+currentUser.name):'';
  const cs=Object.keys(CLASS_SUBJECTS);const ac=document.getElementById('accClass');if(ac)ac.innerHTML=cs.map(c=>'<option value="'+c+'">'+classLabel(c)+'</option>').join('');renderAccounts()}
 async function seedClassAccounts(){if(role!=='admin')return alert('Chỉ Admin được cấp tài khoản.');
  try{const j=await apiPost('/api/accounts',{action:'seed'});await loadState();alert('Đã tạo '+j.created+' tài khoản khung đang khóa (gvcn12a1…gvcn12a11, bcs12a1…bcs12a11). Admin bấm “Đặt PIN” từng tài khoản để kích hoạt, bàn giao PIN riêng từng người.')}catch(e){alert(e.message)}}

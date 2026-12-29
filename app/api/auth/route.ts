@@ -11,7 +11,7 @@ export async function GET() {
     const user = await getSession();
     return NextResponse.json({ user, hasAdmin: Number(rows[0].n) > 0, configured: Boolean(process.env.DATABASE_URL) });
   } catch (e) {
-    return NextResponse.json({ user: null, hasAdmin: false, configured: false,
+    return NextResponse.json({ user: null, hasAdmin: null, configured: false,
       error: e instanceof Error ? e.message : "Lỗi máy chủ." }, { status: 500 });
   }
 }

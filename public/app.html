@@ -28,26 +28,32 @@ small{color:#526b82}.hidden{display:none!important}.formula{background:#eef5fc;b
 .topbar button{background:#fff;color:var(--blue)}
 .topbar button.danger{background:var(--red);color:#fff}
 .topbar .who{color:#fff;font-weight:650;margin-left:auto}
+#configError{background:#fdecec;border:1px solid #e5a3a3;color:#7a1414;padding:12px 14px;border-radius:10px;font-weight:600;line-height:1.6}
+#loginCard{max-width:860px;margin:14px auto}
+body.logged-out main{max-width:900px}
+details.sample summary{cursor:pointer}
 @media print{nav,.noprint,.topbar,header p{display:none}body{background:#fff}.card{box-shadow:none}}
 </style></head><body>
 <header><h1>🚨 Cảnh báo sớm toàn trường — sau thi học kì 1</h1>
 <p>Trung tâm GDNN – GDTX Ba Tri · ĐTB cả năm lớp 10, ĐTB cả năm lớp 11, điểm HK1 lớp 12 đầy đủ cột · Dự báo tốt nghiệp · Biện pháp · Theo dõi HK2</p></header>
 <div class="topbar noprint"><button onclick="goHome()">🏠 Trang chủ</button><button class="danger hidden" id="logoutTopBtn" onclick="logout()">🚪 Đăng xuất</button><span class="who" id="whoTop"></span></div>
-<div class="sample">✅ ĐÃ NẠP DANH SÁCH CHUẨN: <b>408 học viên lớp 12A1–12A11</b> + ĐTB cả năm lớp 10, lớp 11 từng em (402 em đủ cả hai; 3 em thiếu ĐTB lớp 10, 3 em chưa có ĐTB 10/11 trong file). Đã loại 4 em có trong file điểm cũ nhưng không còn trong danh sách chuẩn. <b>Điểm HK1 lớp 12 để trống chờ nhập</b> TX1–TX5/GK/CK từng môn (tab Nhập Excel/CSV) nên hiện mọi em đều 🟠 vàng “thiếu dữ liệu”, chưa kết luận nguy cơ. Môn học từng lớp nạp theo ảnh thầy gửi; 4 môn thi xét riêng từng em: <b>Toán học + Ngữ văn bắt buộc 100%</b>, còn <b>2 môn tự chọn tick riêng cho từng em</b> ở cột ⭐ trong bảng Học viên &amp; dự báo (không tick chung cả lớp, không tick sẵn). Chưa tick đủ 2 môn tự chọn thì app báo “chưa chọn đủ môn thi”, chưa dự báo ĐXTN cho em đó. Đã nạp <b>GVCN 12A1–12A11</b> (hiện ở ô chọn lớp, bảng Tổng quan theo lớp, hồ sơ từng em và file báo cáo CSV). Đăng nhập mới xem được dữ liệu; Admin phân quyền GVCN/ban cán sự. Dữ liệu lưu chung trên Neon riêng của app, phân quyền ở máy chủ: Ban giám đốc toàn trường, GVCN chỉ lớp mình, ban cán sự không nhận điểm.</div>
+<details class="sample" id="sampleBanner"><summary>✅ Đã nạp danh sách chuẩn 408 học viên 12A1–12A11 + ĐTB lớp 10, 11 — bấm để xem chi tiết</summary><div style="margin-top:8px">ĐÃ NẠP DANH SÁCH CHUẨN: <b>408 học viên lớp 12A1–12A11</b> + ĐTB cả năm lớp 10, lớp 11 từng em (402 em đủ cả hai; 3 em thiếu ĐTB lớp 10, 3 em chưa có ĐTB 10/11 trong file). Đã loại 4 em có trong file điểm cũ nhưng không còn trong danh sách chuẩn. <b>Điểm HK1 lớp 12 để trống chờ nhập</b> TX1–TX5/GK/CK từng môn (tab Nhập Excel/CSV) nên hiện mọi em đều 🟠 vàng “thiếu dữ liệu”, chưa kết luận nguy cơ. Môn học từng lớp nạp theo ảnh thầy gửi; 4 môn thi xét riêng từng em: <b>Toán học + Ngữ văn bắt buộc 100%</b>, còn <b>2 môn tự chọn tick riêng cho từng em</b> ở cột ⭐ trong bảng Học viên &amp; dự báo (không tick chung cả lớp, không tick sẵn). Chưa tick đủ 2 môn tự chọn thì app báo “chưa chọn đủ môn thi”, chưa dự báo ĐXTN cho em đó. Đã nạp <b>GVCN 12A1–12A11</b> (hiện ở ô chọn lớp, bảng Tổng quan theo lớp, hồ sơ từng em và file báo cáo CSV). Đăng nhập mới xem được dữ liệu; Admin phân quyền GVCN/ban cán sự. Dữ liệu lưu chung trên Neon riêng của app, phân quyền ở máy chủ: Ban giám đốc toàn trường, GVCN chỉ lớp mình, ban cán sự không nhận điểm.</div></details>
 <main>
 <section class="card" id="loginCard"><h2>🔐 Đăng nhập theo phân quyền</h2>
+<div id="authLoading"><b>Đang kiểm tra đăng nhập…</b></div>
+<div id="configError" class="hidden"></div>
 <div id="firstRun" class="hidden"><p><b>Lần đầu:</b> Ban giám đốc tạo tài khoản Admin của trung tâm. Admin là người duy nhất cấp, khóa và đổi lớp phụ trách cho GVCN/ban cán sự.</p>
 <div class="row"><div><label>Họ tên Admin/Ban giám đốc</label><input id="setupName" placeholder="VD: Ban giám đốc"></div>
 <div><label>Tên đăng nhập</label><input id="setupUser" value="admin"></div>
 <div><label>Mã PIN/mật khẩu (ít nhất 6 ký tự)</label><input id="setupPin" type="password" autocomplete="new-password"></div>
 <div><label>Nhập lại</label><input id="setupPin2" type="password" autocomplete="new-password"></div>
 <button onclick="setupAdmin()">Tạo Admin</button></div></div>
-<div id="loginBox"><div class="row">
+<div id="loginBox" class="hidden"><div class="row" id="loginFormRow">
 <div><label>Tên đăng nhập</label><input id="loginUser" autocomplete="username" placeholder="admin / gvcn12a3 / bcs12a3"></div>
 <div><label>Mã PIN/mật khẩu</label><input id="loginPin" type="password" autocomplete="current-password"></div>
 <button onclick="login()">Đăng nhập</button><button class="alt hidden" id="logoutBtn" onclick="logout()">Đăng xuất</button>
 <span id="roleInfo"><b>Chưa đăng nhập — chưa hiển thị điểm.</b></span></div>
-<p><small><b>Ban giám đốc/Admin:</b> toàn trường, cấp/khóa tài khoản, phân lớp cho GVCN. <b>GVCN:</b> chỉ lớp được phân công, nhập điểm/tick 4 môn/xem dự báo lớp mình. <b>Ban cán sự:</b> chỉ điểm danh/vi phạm lớp mình, không thấy điểm, dự báo hay báo cáo điểm. Tài khoản và dữ liệu lưu trên Neon riêng; máy chủ chỉ trả dữ liệu đúng lớp của GVCN, ban cán sự không nhận bất kỳ trường điểm nào.</small></p></div></section>
+<p id="loginHelp"><small><b>Ban giám đốc/Admin:</b> toàn trường, cấp/khóa tài khoản, phân lớp cho GVCN. <b>GVCN:</b> chỉ lớp được phân công, nhập điểm/tick 4 môn/xem dự báo lớp mình. <b>Ban cán sự:</b> chỉ điểm danh/vi phạm lớp mình, không thấy điểm, dự báo hay báo cáo điểm. Tài khoản và dữ liệu lưu trên Neon riêng; máy chủ chỉ trả dữ liệu đúng lớp của GVCN, ban cán sự không nhận bất kỳ trường điểm nào.</small></p></div></section>
 
 <nav id="tabs" class="noprint">
 <button onclick="goHome()">🏠 Trang chủ</button>
@@ -188,9 +194,16 @@ function save(){if(!currentUser)return;clearTimeout(saveTimer);syncMsg('⏳ Đan
    else{stateVersion=j.version;syncMsg('✅ Đã lưu Neon lúc '+new Date().toLocaleTimeString('vi-VN'))}
   }catch(e){syncMsg('⚠ Mất mạng, chưa lưu được — kiểm tra mạng rồi sửa tiếp để lưu lại.')}
   saving=false},700)}
-async function loadState(announce){const r=await fetch('/api/state');const j=await r.json().catch(()=>({}));
- if(!r.ok){currentUser=null;role='';myClass='';const a=await (await fetch('/api/auth')).json().catch(()=>({}));
-  document.getElementById('firstRun').classList.toggle('hidden',!!a.hasAdmin);applyRole();return false}
+function showAuthState(a){const fr=document.getElementById('firstRun'),lb=document.getElementById('loginBox'),ce=document.getElementById('configError'),ld=document.getElementById('authLoading');
+ if(ld)ld.classList.add('hidden');
+ if(!a||a.error||a.configured===false||a.hasAdmin==null){fr.classList.add('hidden');lb.classList.add('hidden');ce.classList.remove('hidden');
+  ce.innerHTML='⚠ Địa chỉ này chưa kết nối được dữ liệu Neon'+(a&&a.error?' ('+a.error+')':'')+'.<br>Admin đã tạo ở địa chỉ đúng: <a href="https://canhbaosom-2nkw.vercel.app/">canhbaosom-2nkw.vercel.app</a> — thầy mở địa chỉ đó và đăng nhập bằng tên đăng nhập/PIN Admin đã tạo, không tạo Admin lại.<br><small>Nếu muốn dùng địa chỉ hiện tại thì phải thêm DATABASE_URL (Neon riêng của app này) và SESSION_SECRET vào đúng project Vercel của địa chỉ này rồi Redeploy.</small>';return}
+ ce.classList.add('hidden');
+ if(a.hasAdmin){fr.classList.add('hidden');lb.classList.remove('hidden')}
+ else{fr.classList.remove('hidden');lb.classList.add('hidden')}}
+async function loadState(announce){const r=await fetch('/api/state',{cache:'no-store'});const j=await r.json().catch(()=>({}));
+ if(!r.ok){currentUser=null;role='';myClass='';const a=await (await fetch('/api/auth',{cache:'no-store'})).json().catch(()=>({error:'Không kết nối được máy chủ.'}));
+  showAuthState(a);applyRole();return false}
  currentUser=j.user;role=j.user.role;myClass=j.user.cls||'';stateVersion=j.version;
  DB.students=j.data.students||[];DB.tracks=j.data.tracks||[];
  DB.gvcnByClass=Object.assign({},CLASS_GVCN,j.data.gvcnByClass||{});
@@ -211,8 +224,14 @@ async function setupAdmin(){const name=document.getElementById('setupName').valu
 async function login(){const u=document.getElementById('loginUser').value.trim().toLowerCase(),pin=document.getElementById('loginPin').value;
  try{await apiPost('/api/auth',{username:u,pin});document.getElementById('loginPin').value='';await loadState()}catch(e){alert(e.message)}}
 function goHome(){tab('tongquan');window.scrollTo({top:0,behavior:'smooth'})}
-async function logout(){if(currentUser&&!confirm('Đăng xuất khỏi app Cảnh báo sớm?'))return;await fetch('/api/auth',{method:'DELETE'});currentUser=null;role='';myClass='';DB.students=[];DB.tracks=[];DB.accounts=[];document.getElementById('loginPin').value='';applyRole();tab('tongquan');window.scrollTo({top:0,behavior:'smooth'})}
+async function logout(){if(currentUser&&!confirm('Đăng xuất khỏi app Cảnh báo sớm?'))return;await fetch('/api/auth',{method:'DELETE'});currentUser=null;role='';myClass='';DB.students=[];DB.tracks=[];DB.accounts=[];document.getElementById('loginPin').value='';await loadState();tab('tongquan');window.scrollTo({top:0,behavior:'smooth'})}
 function renderAuth(){const fr=document.getElementById('firstRun');if(fr&&currentUser)fr.classList.add('hidden');
+ if(currentUser){['authLoading','configError'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('hidden')});
+  document.getElementById('loginBox').classList.remove('hidden');
+  const lfr=document.getElementById('loginFormRow');if(lfr)lfr.classList.add('hidden');
+  const lh=document.getElementById('loginHelp');if(lh)lh.classList.add('hidden')}
+ else{const lfr=document.getElementById('loginFormRow');if(lfr)lfr.classList.remove('hidden');
+  const lh=document.getElementById('loginHelp');if(lh)lh.classList.remove('hidden')}
  document.getElementById('logoutBtn').classList.toggle('hidden',!currentUser);
  const lt=document.getElementById('logoutTopBtn');if(lt)lt.classList.toggle('hidden',!currentUser);
  const wt=document.getElementById('whoTop');if(wt)wt.textContent=currentUser?('👤 '+currentUser.name):'';
@@ -337,7 +356,7 @@ function subjectMeasures(s,mon,diag){
 function badge(r){return r==='red'?'<span class="badge b-red">🔴 Đỏ</span>':r==='amber'?'<span class="badge b-amber">🟠 Vàng</span>':'<span class="badge b-green">🟢 An toàn</span>'}
 function tab(t){document.querySelectorAll('.tab').forEach(e=>e.classList.add('hidden'));document.getElementById(t).classList.remove('hidden');
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
-function applyRole(){const bcs=role==='bcs',logged=!!currentUser;
+function applyRole(){const bcs=role==='bcs',logged=!!currentUser;document.body.classList.toggle('logged-out',!logged);const sb=document.getElementById('sampleBanner');if(sb)sb.classList.toggle('hidden',!logged);
  document.getElementById('roleInfo').innerHTML=!logged?'<b>Chưa đăng nhập — chưa hiển thị điểm.</b>':bcs?'Đang đăng nhập: <b>'+currentUser.name+' — Ban cán sự '+classLabel(myClass)+'</b> — không hiển thị điểm.':
    role==='gvcn'?'Đang đăng nhập: <b>'+currentUser.name+' — GVCN '+classLabel(myClass)+'</b> — chỉ lớp mình.':'Đang đăng nhập: <b>'+currentUser.name+' — Ban giám đốc/Admin</b> — cả trường (12A1–12A11).';
  document.getElementById('tabs').classList.toggle('hidden',!logged);
@@ -557,14 +576,25 @@ function quickAdd(){if(!guardScore(document.getElementById('qClass').value.trim(
  const old=DB.students.find(s=>s.cls===ns.cls&&s.name.toLowerCase()===ns.name.toLowerCase());
  if(old){ns.tc1Name=old.tc1Name;ns.tc2Name=old.tc2Name;Object.assign(old,ns)}else{ns.id=Math.max(0,...DB.students.map(s=>s.id))+1;DB.students.push(ns)}
  save();renderAll();alert('Đã lưu '+ns.name+' ('+ns.cls+').')}
+function hk2Date(v){if(typeof v==='number'&&v>20000)return new Date(Date.UTC(1899,11,30)+Math.round(v)*86400000).toISOString().slice(0,10);
+ const s=String(v??'').trim(),m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+ if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return s.slice(0,10)}
 async function importHK2(){if(!guardScore())return;const f=document.getElementById('fileHK2').files[0];if(!f){alert('Thầy chọn file HK2 trước giúp em.');return}
- try{const rows=await readRows(f);let ok=0,miss=[];
+ try{const rows=await readRows(f);let ok=0,blank=0,dup=0,miss=[];
+  const seen=new Set(DB.tracks.map(t=>[t.sid,t.type,t.subject||'',String(t.value??''),t.date||'',t.note||''].join('|')));
   rows.forEach(r=>{const cls=String(pick(r,['Lớp'])).trim(),name=String(pick(r,['Họ và tên','Họ tên'])).trim();
+   const type=String(pick(r,['Loại'])).trim(),subject=String(pick(r,['Môn'])).trim();
+   const rawVal=pick(r,['Điểm/Giá trị','Điểm','Giá trị']),value=String(rawVal??'').trim();
+   const date=hk2Date(pick(r,['Ngày'])),note=String(pick(r,['Ghi chú'])??'').trim();
+   if(!type&&!value){blank++;return}
    const s=DB.students.find(x=>x.cls===cls&&x.name.toLowerCase()===name.toLowerCase()&&canAccessClass(x.cls));
    if(!s){miss.push(cls+' '+name);return}
-   DB.tracks.push({sid:s.id,cls:s.cls,name:s.name,type:String(pick(r,['Loại'])).trim(),subject:String(pick(r,['Môn'])).trim(),
-    value:String(pick(r,['Điểm/Giá trị','Điểm','Giá trị'])),date:String(pick(r,['Ngày'])).slice(0,10),note:String(pick(r,['Ghi chú']))});ok++});
-  save();renderAll();document.getElementById('hk2Msg').textContent='Đã nhập '+ok+' dòng'+(miss.length?'; không khớp: '+miss.join('; '):'');
+   const key=[s.id,type,subject,value,date,note].join('|');
+   if(seen.has(key)){dup++;return} seen.add(key);
+   DB.tracks.push({sid:s.id,cls:s.cls,name:s.name,type,subject,value,date,note});ok++});
+  save();renderAll();document.getElementById('hk2Msg').textContent='Đã nhập '+ok+' dòng'
+   +(blank?'; bỏ qua '+blank+' dòng chưa điền':'')+(dup?'; bỏ qua '+dup+' dòng trùng đã nhập trước đó':'')
+   +(miss.length?'; không khớp: '+miss.join('; '):'');
  }catch(e){alert(e.message)}}
 function exportCSV(){if(!guardScore())return;const rows=[['Lớp','Giáo viên chủ nhiệm','Họ và tên','ĐTB cả năm lớp 10','ĐTB cả năm lớp 11','ĐTB HK1 lớp 12','ĐTB các năm','TB thi dự báo','ĐXTN dự báo','TB thi tối thiểu','Nguy cơ','Môn cần tập trung']];
  visible().forEach(s=>{const f=forecast(s),w=weakSubject(s);

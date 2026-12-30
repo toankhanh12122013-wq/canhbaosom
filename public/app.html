@@ -51,7 +51,7 @@ details.sample summary{cursor:pointer}
 <p class="hero-sub">Dự báo tốt nghiệp lớp 12 từ ĐTB lớp 10, lớp 11 và điểm HK1 đầy đủ cột · Đề xuất biện pháp · Theo dõi quá trình học HK2</p>
 <div class="hero-chips"><span>🎓 408 học viên</span><span>🏫 Lớp 12A1–12A11</span><span>📈 Theo dõi HK2</span></div>
 </div></header>
-<div class="topbar noprint"><button onclick="goHome()">🏠 Trang chủ</button><button onclick="toggleStudentSurvey()">🎓 Học viên tick môn thi</button><button class="danger hidden" id="logoutTopBtn" onclick="logout()">🚪 Đăng xuất</button><span class="who" id="whoTop"></span></div>
+<div class="topbar noprint"><button onclick="goHome()">🏠 Trang chủ</button><button class="danger hidden" id="logoutTopBtn" onclick="logout()">🚪 Đăng xuất</button><span class="who" id="whoTop"></span></div>
 <details class="sample" id="sampleBanner"><summary>✅ Đã nạp danh sách chuẩn 408 học viên 12A1–12A11 + ĐTB lớp 10, 11 — bấm để xem chi tiết</summary><div style="margin-top:8px">ĐÃ NẠP DANH SÁCH CHUẨN: <b>408 học viên lớp 12A1–12A11</b> + ĐTB cả năm lớp 10, lớp 11 từng em (402 em đủ cả hai; 3 em thiếu ĐTB lớp 10, 3 em chưa có ĐTB 10/11 trong file). Đã loại 4 em có trong file điểm cũ nhưng không còn trong danh sách chuẩn. <b>Đã tích hợp điểm thi HK1 (CK) chỉ của lớp 12A3</b> (41 em, 286 ô điểm, đủ 7 môn; 1 em thiếu Ngữ văn) để <b>đánh giá sơ bộ</b> trước. 12A11 trong file chưa đúng nên đã bỏ; <b>các lớp khác để trống</b> chờ số liệu đúng, vẫn 🟠 vàng “thiếu dữ liệu”. File chưa có TX1–TX5/GK nên TB thi HK1 <b>không phải ĐTB HK1 chính thức</b>; nhập đủ cột điểm ở tab Nhập Excel/CSV app sẽ tự chuyển sang dự báo chính thức. Môn học từng lớp nạp theo ảnh thầy gửi; 4 môn thi xét riêng từng em: <b>Toán học + Ngữ văn bắt buộc 100%</b>, còn <b>2 môn tự chọn tick riêng cho từng em</b> ở cột ⭐ trong bảng Học viên &amp; dự báo (không tick chung cả lớp, không tick sẵn). Chưa tick đủ 2 môn tự chọn thì app báo “chưa chọn đủ môn thi”, chưa dự báo ĐXTN cho em đó. Đã nạp <b>GVCN 12A1–12A11</b> (hiện ở ô chọn lớp, bảng Tổng quan theo lớp, hồ sơ từng em và file báo cáo CSV). Đăng nhập mới xem được dữ liệu; Admin phân quyền GVCN/ban cán sự. Dữ liệu lưu chung trên Neon riêng của app, phân quyền ở máy chủ: Ban giám đốc toàn trường, GVCN chỉ lớp mình, ban cán sự không nhận điểm.</div></details>
 <main>
 <section class="card" id="loginCard"><h2>🔐 Đăng nhập theo phân quyền</h2>
@@ -95,19 +95,6 @@ details.sample summary{cursor:pointer}
 <div id="recoveryOut" style="font-size:22px;font-weight:900;letter-spacing:.08em"></div></div></div>
 <p id="loginHelp"><small><b>Ban giám đốc/Admin:</b> toàn trường, cấp/khóa tài khoản, phân lớp cho GVCN. <b>GVCN:</b> chỉ lớp được phân công, nhập điểm/tick 4 môn/xem dự báo lớp mình. <b>Ban cán sự:</b> chỉ điểm danh/vi phạm lớp mình, không thấy điểm, dự báo hay báo cáo điểm. Tài khoản và dữ liệu lưu trên Neon riêng; máy chủ chỉ trả dữ liệu đúng lớp của GVCN, ban cán sự không nhận bất kỳ trường điểm nào.</small></p></div></section>
 
-<section class="card hidden" id="studentSurveyCard"><h2>🎓 Học viên tick môn thi tốt nghiệp</h2>
-<p><b>Bước 1 — Học viên tick trước:</b> chọn lớp, nhập <b>PIN lớp</b> GVCN đã báo, chọn đúng tên mình, tick <b>2 môn tự chọn</b> (Toán học + Ngữ văn bắt buộc sẵn) rồi gửi. <b>Bước 2 — GVCN tick lại/xác nhận sau</b> trên app; khi GVCN xác nhận, lựa chọn mới chính thức và đưa vào dự báo. Em không xem được điểm ở phần này.</p>
-<div class="row noprint">
-<div><label>Lớp của em</label><select id="stuClass"><option>12A1</option><option>12A2</option><option>12A3</option><option>12A4</option><option>12A5</option><option>12A6</option><option>12A7</option><option>12A8</option><option>12A9</option><option>12A10</option><option>12A11</option></select></div>
-<div><label>PIN lớp (GVCN báo)</label><input id="stuPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN lớp"></div>
-<button type="button" onclick="studentSurveyLogin()">Vào tick môn thi</button>
-<span id="stuMsg"></span></div>
-<div id="stuPick" class="hidden" style="margin-top:12px">
-<div class="row noprint"><div><label>Chọn đúng tên của em</label><select id="stuName" onchange="studentSurveyPick()"></select></div></div>
-<div id="stuSubjects" style="margin:10px 0"></div>
-<button type="button" onclick="submitStudentSurvey()">✅ Gửi lựa chọn cho GVCN xác nhận</button>
-<span id="stuSubmitMsg"></span></div></section>
-
 <nav id="tabs" class="noprint">
 <button onclick="goHome()">🏠 Trang chủ</button>
 <button data-t="tongquan" class="on" onclick="tab('tongquan')">📊 Tổng quan</button>
@@ -136,18 +123,10 @@ details.sample summary{cursor:pointer}
 <div><label>Nguy cơ</label><select id="fRisk" onchange="renderStudents()"><option value="">Tất cả</option><option value="red">🔴 Đỏ</option><option value="amber">🟠 Vàng</option><option value="green">🟢 An toàn</option></select></div>
 <div><label>Tìm tên</label><input id="fName" oninput="renderStudents()" placeholder="Gõ tên…"></div></div>
 <div class="card noprint" style="background:#fff8e1"><h3>⭐ 4 môn thi tốt nghiệp — xét riêng từng em</h3>
-<p><b>Toán học</b> và <b>Ngữ văn</b> là 2 môn bắt buộc, thi 100% (đã khóa sẵn, không bỏ tick được). Hai môn còn lại <b>mỗi em tự chọn khác nhau</b>: <b>tick online ngay trên app</b> đúng <b>2 môn</b> ở cột <b>⭐ 4 môn thi của em</b> trong bảng dưới (GVCN lọc lớp mình rồi tick từng em), hoặc bấm tên em để tick trong hồ sơ — <b>mỗi lần tick tự lưu lên Neon</b>, không cần file Excel. File điều tra phía dưới chỉ là cách nhập hàng loạt khi đã điều tra trên giấy/Excel. <b>Không áp dụng chung cho cả lớp.</b> Cảnh báo, môn cần tập trung, biện pháp và theo dõi HK2 ưu tiên đúng 4 môn của từng em; môn ngoài 4 môn vẫn tính ĐTB nhưng cảnh báo nhẹ, nguy cơ môn liệt chỉ xét 4 môn thi.</p>
+<p><b>Toán học</b> và <b>Ngữ văn</b> là 2 môn bắt buộc, thi 100% (đã khóa sẵn, không bỏ tick được). Hai môn còn lại <b>mỗi em tự chọn khác nhau</b>: GVCN <b>tick trên app</b> đúng <b>2 môn</b> ở cột <b>⭐ 4 môn thi của em</b> trong bảng dưới (GVCN lọc lớp mình rồi tick từng em), hoặc bấm tên em để tick trong hồ sơ — <b>mỗi lần tick tự lưu lên Neon</b>, không cần file Excel. Học viên tick trên <b>Google Sheet</b>, thầy nhập kết quả vào app ở mục phía dưới. <b>Không áp dụng chung cho cả lớp.</b> Cảnh báo, môn cần tập trung, biện pháp và theo dõi HK2 ưu tiên đúng 4 môn của từng em; môn ngoài 4 môn vẫn tính ĐTB nhưng cảnh báo nhẹ, nguy cơ môn liệt chỉ xét 4 môn thi.</p>
 <p id="examProgress"></p>
-<hr><h4>🎓 Học viên tick online trước — GVCN tick lại/xác nhận sau</h4>
-<p>Quy trình: <b>(1)</b> GVCN đặt <b>PIN lớp</b> ở đây và báo cho lớp; <b>(2)</b> học viên bấm nút <b>🎓 Học viên tick môn thi</b> ở thanh trên cùng, nhập PIN lớp, chọn đúng tên, tick 2 môn tự chọn và gửi (lưu Neon, trạng thái <b>chờ xác nhận</b>); <b>(3)</b> GVCN xem danh sách chờ dưới đây, <b>tick lại ở cột ⭐ trong bảng</b> nếu em tick chưa đúng, rồi bấm <b>Xác nhận</b> — lúc đó lựa chọn mới chính thức, dự báo nguy cơ/biện pháp mới tính theo 4 môn đó.</p>
-<div class="row noprint">
-<div><label>Lớp đặt PIN cho học viên tick</label><select id="surveyPinClass"></select></div>
-<div><label>PIN lớp mới (4–10 chữ số)</label><input id="surveyPinInput" inputmode="numeric" autocomplete="off" placeholder="VD 123456"></div>
-<button type="button" onclick="setSurveyPin()">Đặt / đổi PIN lớp</button>
-<span id="surveyPinMsg"></span></div>
-<div id="surveyPending" style="margin-top:10px"></div>
-<hr><h4>📋 Nhập file điều tra môn thi tốt nghiệp (hàng loạt, GVCN nhập = đã xác nhận)</h4>
-<p>GVCN điều tra từng em chọn 2 môn tự chọn rồi nhập file vào app: mỗi dòng <b>Lớp, Họ và tên, Môn tự chọn 1, Môn tự chọn 2</b> (file tick cột từng môn bằng x/✓/1, hoặc một cột ghi “Lịch sử, Địa lí”, app cũng đọc được). App tự tick đúng từng em, lưu Neon, rồi kết hợp <b>ĐTB cả năm lớp 10, ĐTB cả năm lớp 11, ĐTB HK1 lớp 12 và điểm thi HK1 (CK) của 4 môn thi</b> để dự báo ĐXTN, phân nguy cơ đỏ/vàng/an toàn và đề xuất biện pháp riêng từng em. Dòng chưa đủ 2 môn, trùng môn hoặc môn không thuộc lớp sẽ bị báo lỗi và <b>không ghi đè</b> lựa chọn cũ.</p>
+<hr><h4>📋 Nhập kết quả tick môn thi từ Google Sheet / file điều tra (hàng loạt)</h4>
+<p>Học viên tick 2 môn tự chọn trên <b>Google Sheet</b> (Toán học + Ngữ văn tick sẵn bắt buộc); thầy/GVCN tải kết quả Sheet thành file Excel rồi nhập vào app, hoặc nhập file điều tra: mỗi dòng <b>Lớp, Họ và tên, Môn tự chọn 1, Môn tự chọn 2</b> (file tick cột từng môn bằng x/✓/1, hoặc một cột ghi “Lịch sử, Địa lí”, app cũng đọc được). App tự tick đúng từng em, lưu Neon, rồi kết hợp <b>ĐTB cả năm lớp 10, ĐTB cả năm lớp 11, ĐTB HK1 lớp 12 và điểm thi HK1 (CK) của 4 môn thi</b> để dự báo ĐXTN, phân nguy cơ đỏ/vàng/an toàn và đề xuất biện pháp riêng từng em. Dòng chưa đủ 2 môn, trùng môn hoặc môn không thuộc lớp sẽ bị báo lỗi và <b>không ghi đè</b> lựa chọn cũ.</p>
 <div class="row noprint"><div><label>File điều tra môn thi (.csv/.xlsx/.xls)</label><input type="file" id="fileSurvey" accept=".csv,.xlsx,.xls"></div>
 <button type="button" onclick="importExamSurvey()">Nhập file điều tra</button>
 <button class="alt" type="button" onclick="downloadSurveyTemplate()">⬇ File mẫu điều tra ĐÃ CÓ TÊN</button>
@@ -267,7 +246,7 @@ function sampleData(){ // danh sach chuan 408 em + DTB ca nam lop 10/11; diem HK
     return{id:i+1,name:r[1],cls:r[0],dtb10:r[2],dtb11:r[3],hk1:{},hk2:{},detail2:{},dtbHK1:null,dtbHK2:null,detail,
       subjects:CLASS_SUBJECTS[r[0]],tc1Name:'',tc2Name:'',kk:0,ut:0,sample:false}});
   return{students:st,tracks:[],examChoiceV2:true};}
-let DB={students:[],tracks:[],examChoiceV2:true,accounts:[],audit:[],surveyPinClasses:[],gvcnByClass:Object.assign({},CLASS_GVCN)};
+let DB={students:[],tracks:[],examChoiceV2:true,accounts:[],audit:[],gvcnByClass:Object.assign({},CLASS_GVCN)};
 let stateVersion=null,saveTimer=null,saving=false;
 function syncMsg(t){const e=document.getElementById('syncInfo');if(e)e.textContent=t}
 function save(){if(!currentUser)return;clearTimeout(saveTimer);syncMsg('⏳ Đang lưu lên Neon…');
@@ -294,7 +273,7 @@ async function loadState(announce){const r=await fetch('/api/state',{cache:'no-s
  currentUser=j.user;role=j.user.role;myClass=j.user.cls||'';stateVersion=j.version;
  DB.students=j.data.students||[];DB.tracks=j.data.tracks||[];
  DB.gvcnByClass=Object.assign({},CLASS_GVCN,j.data.gvcnByClass||{});
- DB.accounts=j.accounts||[];DB.audit=j.audit||[];DB.surveyPinClasses=j.data.surveyPinClasses||[];
+ DB.accounts=j.accounts||[];DB.audit=j.audit||[];
  DB.students.forEach(x=>{if(CLASS_SUBJECTS[x.cls])x.subjects=CLASS_SUBJECTS[x.cls];x.hk1=x.hk1||{};x.detail=x.detail||{};x.hk2=x.hk2||{};x.detail2=x.detail2||{};recomputeHK1(x);recomputeHK2(x)});
  if(announce)syncMsg('✅ Đã tải dữ liệu mới nhất từ Neon');
  applyRole();return true}
@@ -598,79 +577,13 @@ function parseElectiveRow(r){
    if(m&&['x','✓','✔','1','có','co','yes','true','chọn'].includes(v))found.push(m)})}
  found=[...new Set(found)].filter(m=>!['Toán học','Ngữ văn'].includes(m));
  return found;}
-function pendingSurvey(s){return s.surveyChoice&&s.surveyChoice.status==='pending'?s.surveyChoice:null}
 function renderSurveyStats(){const el=document.getElementById('surveyStats');if(!el)return;
- const vis=visible(),done=vis.filter(choiceComplete),pend=vis.filter(s=>pendingSurvey(s));
- const pc=document.getElementById('surveyPinClass');
- if(pc){const prev=pc.value,list=role==='admin'?classes():(myClass?[myClass]:[]);
-  pc.innerHTML=list.map(c=>'<option value="'+c+'">'+classLabel(c)+((DB.surveyPinClasses||[]).includes(c)?' — đã đặt PIN':' — chưa đặt PIN')+'</option>').join('');
-  if(prev&&list.includes(prev))pc.value=prev}
- const pl=document.getElementById('surveyPending');
- if(pl)pl.innerHTML=pend.length?'<b>⏳ Học viên đã tick online, chờ GVCN tick lại/xác nhận: '+pend.length+' em</b>'+
-  '<div class="scroll" style="max-height:260px"><table><tr><th>Lớp</th><th>Họ và tên</th><th>Em tick online</th><th>Đang xác nhận chính thức</th><th>GVCN xác nhận</th></tr>'+
-  pend.map(s=>{const q=pendingSurvey(s);return '<tr><td><b>'+s.cls+'</b></td><td><b>'+s.name+'</b><br><small>'+(q.at?new Date(q.at).toLocaleString('vi-VN'):'')+'</small></td>'+
-   '<td>Toán học, Ngữ văn, <b>'+q.tc1+', '+q.tc2+'</b></td><td>'+(choiceComplete(s)?'Toán học, Ngữ văn, '+electivesOf(s).join(', '):'Chưa xác nhận')+'</td>'+
-   '<td><button type="button" onclick="confirmSurvey('+s.id+',\'pending\')">✅ Xác nhận đúng như em tick</button> '+
-   '<button class="alt" type="button" onclick="retickSurvey('+s.id+')">✏️ Tick lại ở bảng dưới</button> '+
-   (choiceComplete(s)?'<button class="alt" type="button" onclick="confirmSurvey('+s.id+',\'current\')">Xác nhận lựa chọn đang tick</button>':'')+'</td></tr>'}).join('')+'</table></div>'
-  :'<small>Chưa có học viên nào tick online chờ xác nhận trong phạm vi đang xem.</small>';
- if(!done.length){el.innerHTML='<small>Chưa có em nào được GVCN xác nhận đủ 2 môn tự chọn trong phạm vi đang xem'+(pend.length?' ('+pend.length+' em đang chờ xác nhận)':'')+'.</small>';return}
+ const vis=visible(),done=vis.filter(choiceComplete);
+ if(!done.length){el.innerHTML='<small>Chưa có em nào tick đủ 2 môn tự chọn trong phạm vi đang xem. Học viên tick trên Google Sheet, thầy nhập kết quả ở mục trên hoặc GVCN tick tay ở cột ⭐.</small>';return}
  const counts={};done.forEach(s=>electivesOf(s).forEach(m=>counts[m]=(counts[m]||0)+1));
- el.innerHTML='<b>Thống kê môn tự chọn đã xác nhận</b> <small>('+done.length+'/'+vis.length+' em đã xác nhận; '+pend.length+' em chờ xác nhận; Toán + Ngữ văn bắt buộc 100%)</small>'+
+ el.innerHTML='<b>Thống kê môn tự chọn</b> <small>('+done.length+'/'+vis.length+' em đã đủ 2 môn tự chọn; Toán + Ngữ văn bắt buộc 100%)</small>'+
   '<div class="scroll" style="max-height:220px"><table><tr><th>Môn tự chọn</th><th>Số em chọn</th><th>Tỉ lệ</th></tr>'+
   Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([m,n])=>'<tr><td>'+m+'</td><td>'+n+'</td><td>'+fmt(n/done.length*100,1)+'%</td></tr>').join('')+'</table></div>';}
-async function setSurveyPin(){if(!guardScore())return;
- const cls=document.getElementById('surveyPinClass').value,pin=document.getElementById('surveyPinInput').value.trim();
- if(role==='gvcn'&&cls!==myClass)return alert('GVCN chỉ đặt PIN cho lớp mình.');
- if(!/^\d{4,10}$/.test(pin))return alert('PIN lớp là 4–10 chữ số (VD 123456).');
- try{await apiPost('/api/survey',{action:'setPin',cls,pin});
-  if(!(DB.surveyPinClasses||[]).includes(cls))DB.surveyPinClasses.push(cls);
-  document.getElementById('surveyPinInput').value='';renderSurveyStats();
-  document.getElementById('surveyPinMsg').innerHTML='✅ Đã đặt PIN lớp <b>'+cls+'</b>. Báo PIN này cho học viên lớp '+cls+' tick môn thi; không dùng PIN đăng nhập của GVCN.';
- }catch(e){alert(e.message)}}
-function confirmSurvey(id,mode){const s=DB.students.find(x=>x.id===id);if(!s||!guardScore(s.cls))return;
- const q=pendingSurvey(s);if(!q)return;
- if(mode==='pending'){s.tc1Name=q.tc1;s.tc2Name=q.tc2}
- else if(!choiceComplete(s))return alert('Tick đủ 2 môn tự chọn cho '+s.name+' ở cột ⭐ trước rồi mới xác nhận.');
- s.surveyChoice={tc1:s.tc1Name,tc2:s.tc2Name,status:'confirmed',at:new Date().toISOString()};
- save();renderAll();tab('hocvien');
- document.getElementById('surveyMsg').innerHTML='✅ GVCN đã xác nhận 4 môn thi của <b>'+s.name+'</b>: Toán học, Ngữ văn, '+s.tc1Name+', '+s.tc2Name+' — đã lưu Neon, dự báo nguy cơ/biện pháp cập nhật.';}
-function retickSurvey(id){const s=DB.students.find(x=>x.id===id);if(!s)return;
- document.getElementById('fClass').value=s.cls;document.getElementById('fName').value=s.name;renderStudents();
- document.getElementById('tblStudents').scrollIntoView({behavior:'smooth'});
- document.getElementById('surveyMsg').innerHTML='✏️ Tick lại 2 môn tự chọn cho <b>'+s.name+'</b> ở cột ⭐ trong bảng dưới, xong quay lên bấm <b>Xác nhận lựa chọn đang tick</b>.';}
-let stuSurvey={cls:'',pin:'',students:[]};
-function toggleStudentSurvey(){const c=document.getElementById('studentSurveyCard');c.classList.toggle('hidden');
- if(!c.classList.contains('hidden'))c.scrollIntoView({behavior:'smooth'})}
-async function studentSurveyLogin(){
- const cls=document.getElementById('stuClass').value,pin=document.getElementById('stuPin').value.trim();
- if(!pin)return alert('Em nhập PIN lớp GVCN đã báo nhé.');
- try{const j=await apiPost('/api/survey',{action:'list',cls,pin});
-  stuSurvey={cls,pin,students:j.students||[]};
-  document.getElementById('stuMsg').innerHTML='✅ Lớp <b>'+cls+'</b>'+(j.gvcn?' — GVCN '+j.gvcn:'')+'. Chọn đúng tên của em.';
-  document.getElementById('stuName').innerHTML='<option value="">— Chọn tên của em —</option>'+
-   stuSurvey.students.map(x=>'<option value="'+x.id+'">'+x.name+(x.pending?' (đã tick, chờ GVCN xác nhận)':x.confirmed.length===2?' (GVCN đã xác nhận)':'')+'</option>').join('');
-  document.getElementById('stuPick').classList.remove('hidden');
-  document.getElementById('stuSubjects').innerHTML='';document.getElementById('stuSubmitMsg').textContent='';
- }catch(e){alert(e.message)}}
-function studentSurveyPick(){const id=Number(document.getElementById('stuName').value);
- const st=stuSurvey.students.find(x=>x.id===id),box=document.getElementById('stuSubjects');
- if(!st){box.innerHTML='';return}
- const pre=st.pending?[st.pending.tc1,st.pending.tc2]:st.confirmed;
- box.innerHTML='<b>'+st.name+' — '+st.cls+'</b><br>☑ Toán học · ☑ Ngữ văn <small>(bắt buộc)</small><br>'+
-  '<b>Tick đúng 2 môn tự chọn của em:</b><br>'+
-  (st.subjects||[]).filter(m=>!['Toán học','Ngữ văn'].includes(m)).map(m=>
-   '<label style="display:inline-block;margin:6px 14px 6px 0;font-weight:650"><input type="checkbox" class="stuTick" value="'+m+'"'+(pre.includes(m)?' checked':'')+'> '+m+'</label>').join('')+
-  (st.pending?'<p><small>Em đã gửi: '+st.pending.tc1+', '+st.pending.tc2+' — đang chờ GVCN xác nhận. Tick lại rồi gửi sẽ thay lựa chọn chờ xác nhận.</small></p>':
-   st.confirmed.length===2?'<p><small>GVCN đã xác nhận: '+st.confirmed.join(', ')+'. Tick khác rồi gửi sẽ chờ GVCN xác nhận lại.</small></p>':'');}
-async function submitStudentSurvey(){const id=Number(document.getElementById('stuName').value);
- if(!id)return alert('Em chọn đúng tên của mình trước nhé.');
- const picked=[...document.querySelectorAll('.stuTick:checked')].map(x=>x.value);
- if(picked.length!==2)return alert('Em tick đúng 2 môn tự chọn nhé (đang tick '+picked.length+').');
- try{const j=await apiPost('/api/survey',{action:'submit',cls:stuSurvey.cls,pin:stuSurvey.pin,studentId:id,tc1:picked[0],tc2:picked[1]});
-  document.getElementById('stuSubmitMsg').innerHTML='✅ Đã gửi lựa chọn của <b>'+j.name+'</b>: Toán học, Ngữ văn, '+j.tc1+', '+j.tc2+'. <b>Chờ GVCN tick lại/xác nhận</b> mới chính thức nhé.';
-  const st=stuSurvey.students.find(x=>x.id===id);if(st)st.pending={tc1:j.tc1,tc2:j.tc2,at:new Date().toISOString()};
- }catch(e){alert(e.message)}}
 async function importExamSurvey(){if(!guardScore())return;
  const f=document.getElementById('fileSurvey').files[0];if(!f){alert('Thầy chọn file điều tra môn thi trước giúp em.');return}
  try{const rows=await readRows(f,true);let ok=0,blank=0;const errors=[];
@@ -706,7 +619,7 @@ function toggleElective(id,mon,box){const s=DB.students.find(x=>x.id===id);if(!s
  else e=e.filter(m=>m!==mon);
  s.tc1Name=e[0]||'';s.tc2Name=e[1]||'';save();renderAll();tab('hocvien');
  const _sm=document.getElementById('surveyMsg');
- if(_sm)_sm.innerHTML='✅ Đã tick online cho <b>'+s.name+'</b> ('+s.cls+'): Toán học, Ngữ văn'+(e.length?', '+e.join(', '):'')+' — đang lưu Neon, dự báo nguy cơ/biện pháp đã cập nhật.';}
+ if(_sm)_sm.innerHTML='✅ Đã tick cho <b>'+s.name+'</b> ('+s.cls+'): Toán học, Ngữ văn'+(e.length?', '+e.join(', '):'')+' — đang lưu Neon, dự báo nguy cơ/biện pháp đã cập nhật.';}
 function pickedTicks(clsName){return [...document.querySelectorAll('.'+clsName+':checked')].map(x=>x.value)}
 function applyExamStudent(id){const picked=pickedTicks('stuTick');
  if(picked.length!==2){alert('Tick đúng 2 môn tự chọn cho em này giúp em (đang tick '+picked.length+'). Toán và Ngữ văn đã bắt buộc sẵn.');return}
@@ -724,7 +637,7 @@ function renderStudents(){renderExamProgress();
  const _sc=document.getElementById('studentCount');if(_sc)_sc.textContent=rows.length?'Đang hiện '+rows.length+' học viên (STT 1–'+rows.length+').':'Đang hiện 0 học viên.';
  let h='<tr><th class="sttCol">STT</th><th>Lớp</th><th>Họ và tên</th><th>ĐTB cả năm lớp 10</th><th>ĐTB cả năm lớp 11</th><th>ĐTB HK1 lớp 12</th><th>ĐTB HK2 tạm tính</th><th>ĐTB các năm</th><th>4 môn thi dự báo</th><th>TB thi</th><th>ĐXTN dự báo</th><th>TB thi tối thiểu cần</th><th>⭐ 4 môn thi của em<br><small>Toán + Văn bắt buộc; tick 2 môn tự chọn</small></th><th>Môn thi cần tập trung</th><th>Nguy cơ</th></tr>';
  rows.forEach(({s,f},idx)=>{const w=weakSubject(s);
-  h+='<tr><td class="sttCol">'+(idx+1)+'</td><td><b>'+s.cls+'</b><br><small>GVCN '+gvcnOf(s.cls)+'</small></td><td><a href="#" onclick="showDetail('+s.id+');return false"><b>'+s.name+'</b></a>'+(s.sample?' <small>(mẫu)</small>':'')+'</td><td>'+fmt(s.dtb10)+'</td><td>'+fmt(s.dtb11)+'</td><td>'+(s.dtbHK1!=null?fmt(s.dtbHK1):s.dtbHK1Prelim!=null?fmt(s.dtbHK1Prelim)+'<br><small>thi HK1 sơ bộ, '+f.ckCov+'/7 môn</small>':'—')+'</td><td>'+fmt(s.dtbHK2)+(s.dtbHK2!=null?'<br><small>'+hk2EnteredSubjects(s)+'/'+((s.subjects||[]).length||7)+' môn đã nhập</small>':'')+'</td><td>'+fmt(f.years)+'</td><td>'+f.ex.scores.map(v=>fmt(v,1)).join(' · ')+'<br><small>'+f.ex.source+'</small></td><td>'+fmt(f.tbThi)+'</td><td><b>'+(f.dxtn!=null?fmt(f.dxtn):f.prelim&&f.dxtnLow!=null?fmt(f.dxtnLow)+' – '+fmt(f.dxtnHigh)+'<br><small>sơ bộ</small>':'—')+'</b></td><td>'+fmt(f.tbMin)+'</td><td style="min-width:210px"><b>☑ Toán học · ☑ Ngữ văn</b> <small>(bắt buộc)</small><br>'+electiveOptions(s).map(m=>'<label style="display:inline-block;margin:2px 8px 2px 0"><input type="checkbox" '+(electivesOf(s).includes(m)?'checked ':'')+'onchange="toggleElective('+s.id+',\''+m+'\',this)"> '+m+'</label>').join('')+(f.missingChoice?'<br><b style="color:var(--red)">Chưa tick đủ 2 môn tự chọn ('+electivesOf(s).length+'/2)</b>':'<br><small>✅ GVCN đã xác nhận 4 môn thi</small>')+(s.surveyChoice&&s.surveyChoice.status==='pending'?'<br><b style="color:var(--amber)">⏳ Em đã tick online: '+s.surveyChoice.tc1+', '+s.surveyChoice.tc2+' — chờ GVCN xác nhận</b>':'')+'</td><td>'+(w?w.m+' ('+fmt(w.v,1)+')':'—')+'</td><td>'+badge(f.risk)+(f.prelim?'<br><small>đánh giá sơ bộ từ thi HK1</small>':f.missingChoice?'<br><small>chưa chọn đủ môn thi</small>':f.missing?'<br><small>thiếu dữ liệu</small>':'')+'</td></tr>'});
+  h+='<tr><td class="sttCol">'+(idx+1)+'</td><td><b>'+s.cls+'</b><br><small>GVCN '+gvcnOf(s.cls)+'</small></td><td><a href="#" onclick="showDetail('+s.id+');return false"><b>'+s.name+'</b></a>'+(s.sample?' <small>(mẫu)</small>':'')+'</td><td>'+fmt(s.dtb10)+'</td><td>'+fmt(s.dtb11)+'</td><td>'+(s.dtbHK1!=null?fmt(s.dtbHK1):s.dtbHK1Prelim!=null?fmt(s.dtbHK1Prelim)+'<br><small>thi HK1 sơ bộ, '+f.ckCov+'/7 môn</small>':'—')+'</td><td>'+fmt(s.dtbHK2)+(s.dtbHK2!=null?'<br><small>'+hk2EnteredSubjects(s)+'/'+((s.subjects||[]).length||7)+' môn đã nhập</small>':'')+'</td><td>'+fmt(f.years)+'</td><td>'+f.ex.scores.map(v=>fmt(v,1)).join(' · ')+'<br><small>'+f.ex.source+'</small></td><td>'+fmt(f.tbThi)+'</td><td><b>'+(f.dxtn!=null?fmt(f.dxtn):f.prelim&&f.dxtnLow!=null?fmt(f.dxtnLow)+' – '+fmt(f.dxtnHigh)+'<br><small>sơ bộ</small>':'—')+'</b></td><td>'+fmt(f.tbMin)+'</td><td style="min-width:210px"><b>☑ Toán học · ☑ Ngữ văn</b> <small>(bắt buộc)</small><br>'+electiveOptions(s).map(m=>'<label style="display:inline-block;margin:2px 8px 2px 0"><input type="checkbox" '+(electivesOf(s).includes(m)?'checked ':'')+'onchange="toggleElective('+s.id+',\''+m+'\',this)"> '+m+'</label>').join('')+(f.missingChoice?'<br><b style="color:var(--red)">Chưa tick đủ 2 môn tự chọn ('+electivesOf(s).length+'/2)</b>':'<br><small>✅ Đã đủ 4 môn thi</small>')+'</td><td>'+(w?w.m+' ('+fmt(w.v,1)+')':'—')+'</td><td>'+badge(f.risk)+(f.prelim?'<br><small>đánh giá sơ bộ từ thi HK1</small>':f.missingChoice?'<br><small>chưa chọn đủ môn thi</small>':f.missing?'<br><small>thiếu dữ liệu</small>':'')+'</td></tr>'});
  document.getElementById('tblStudents').innerHTML=rows.length?h:h+'<tr><td colspan="15">Chưa có học viên phù hợp.</td></tr>';
 }
 

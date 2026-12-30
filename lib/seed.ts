@@ -1,3 +1,4 @@
+import { HK1_CK, HK1_CK_VERSION } from "./hk1ck";
 // Dữ liệu chuẩn phía máy chủ: 408 học viên 12A1–12A11 + ĐTB cả năm lớp 10/11.
 // Chỉ máy chủ đọc file này; trình duyệt chưa đăng nhập không nhận danh sách/điểm.
 export const CLASS_GVCN: Record<string,string> = {"12A1": "Phan Ngọc Trinh", "12A2": "Phan Thanh Cường", "12A3": "Nguyễn Văn Tâm", "12A4": "Phạm Phùng Khánh Tú", "12A5": "Nguyễn Thị Thanh Thúy", "12A6": "Lê Thị Kim Xuyên", "12A7": "Nguyễn Thị Thanh Vân", "12A8": "Lê Quang Trãi", "12A9": "Võ Thị Trúc Ba", "12A10": "Lê Thị Thanh Tuyền", "12A11": "Đặng Tấn Phong"};
@@ -8,8 +9,16 @@ export function seedState() {
   const students = ROSTER.map((r, i) => {
     const detail: Record<string, { tx: (number|null)[]; gk: number|null; ck: number|null }> = {};
     (CLASS_SUBJECTS[r[0]] || []).forEach((m) => { detail[m] = { tx: [null,null,null,null,null], gk: null, ck: null }; });
-    return { id: i + 1, name: r[1], cls: r[0], dtb10: r[2], dtb11: r[3], hk1: {}, dtbHK1: null, dtbHK2: null,
+    // Chỉ 12A3 có điểm thi HK1 (CK) theo thầy chốt 30/12/2026; lớp khác để trống.
+    const ckMap = HK1_CK[i + 1] || {};
+    const hk1: Record<string, number> = {};
+    Object.entries(ckMap).forEach(([m, v]) => { if (detail[m]) { detail[m].ck = v; hk1[m] = v; } });
+    const ckVals = Object.values(ckMap);
+    return { id: i + 1, name: r[1], cls: r[0], dtb10: r[2], dtb11: r[3], hk1, dtbHK1: null, dtbHK2: null,
+      dtbHK1Prelim: ckVals.length ? +(ckVals.reduce((a, b) => a + b, 0) / ckVals.length).toFixed(2) : null,
+      hk1CkCoverage: ckVals.length,
       detail, subjects: CLASS_SUBJECTS[r[0]], tc1Name: "", tc2Name: "", kk: 0, ut: 0, sample: false };
   });
-  return { students, tracks: [] as unknown[], examChoiceV2: true, gvcnByClass: { ...CLASS_GVCN } };
+  return { students, tracks: [] as unknown[], examChoiceV2: true, hk1CkVersion: HK1_CK_VERSION,
+    gvcnByClass: { ...CLASS_GVCN } };
 }

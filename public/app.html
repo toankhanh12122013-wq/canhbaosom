@@ -33,7 +33,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid 
 th{background:#e8f0f8}.scroll{overflow:auto;max-height:560px}
 .badge{padding:3px 9px;border-radius:99px;color:#fff;font-weight:800;white-space:nowrap}.b-red{background:var(--red)}.b-amber{background:var(--amber)}.b-green{background:var(--green)}.b-grey{background:#607d8b}
 .bar{height:14px;background:#e3ebf5;border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--blue)}
-small{color:#526b82}.hidden{display:none!important}.formula{background:#eef5fc;border-left:5px solid var(--blue);padding:12px;border-radius:8px;line-height:1.7}
+small{color:#526b82}.hidden{display:none!important}.scoreInput{width:66px;padding:7px 6px;text-align:center}.hk2grid td,.hk2grid th{text-align:center}.hk2grid td.name{text-align:left;min-width:190px}.hk2grid input:focus{outline:2px solid var(--blue)}.formula{background:#eef5fc;border-left:5px solid var(--blue);padding:12px;border-radius:8px;line-height:1.7}
 .topbar{position:sticky;top:0;z-index:50;background:#083b68;padding:8px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .topbar button{background:#fff;color:var(--blue)}
 .topbar button.danger{background:var(--red);color:#fff}
@@ -51,8 +51,8 @@ details.sample summary{cursor:pointer}
 <p class="hero-sub">Dự báo tốt nghiệp lớp 12 từ ĐTB lớp 10, lớp 11 và điểm HK1 đầy đủ cột · Đề xuất biện pháp · Theo dõi quá trình học HK2</p>
 <div class="hero-chips"><span>🎓 408 học viên</span><span>🏫 Lớp 12A1–12A11</span><span>📈 Theo dõi HK2</span></div>
 </div></header>
-<div class="topbar noprint"><button onclick="goHome()">🏠 Trang chủ</button><button class="danger hidden" id="logoutTopBtn" onclick="logout()">🚪 Đăng xuất</button><span class="who" id="whoTop"></span></div>
-<details class="sample" id="sampleBanner"><summary>✅ Đã nạp danh sách chuẩn 408 học viên 12A1–12A11 + ĐTB lớp 10, 11 — bấm để xem chi tiết</summary><div style="margin-top:8px">ĐÃ NẠP DANH SÁCH CHUẨN: <b>408 học viên lớp 12A1–12A11</b> + ĐTB cả năm lớp 10, lớp 11 từng em (402 em đủ cả hai; 3 em thiếu ĐTB lớp 10, 3 em chưa có ĐTB 10/11 trong file). Đã loại 4 em có trong file điểm cũ nhưng không còn trong danh sách chuẩn. <b>Điểm HK1 lớp 12 để trống chờ nhập</b> TX1–TX5/GK/CK từng môn (tab Nhập Excel/CSV) nên hiện mọi em đều 🟠 vàng “thiếu dữ liệu”, chưa kết luận nguy cơ. Môn học từng lớp nạp theo ảnh thầy gửi; 4 môn thi xét riêng từng em: <b>Toán học + Ngữ văn bắt buộc 100%</b>, còn <b>2 môn tự chọn tick riêng cho từng em</b> ở cột ⭐ trong bảng Học viên &amp; dự báo (không tick chung cả lớp, không tick sẵn). Chưa tick đủ 2 môn tự chọn thì app báo “chưa chọn đủ môn thi”, chưa dự báo ĐXTN cho em đó. Đã nạp <b>GVCN 12A1–12A11</b> (hiện ở ô chọn lớp, bảng Tổng quan theo lớp, hồ sơ từng em và file báo cáo CSV). Đăng nhập mới xem được dữ liệu; Admin phân quyền GVCN/ban cán sự. Dữ liệu lưu chung trên Neon riêng của app, phân quyền ở máy chủ: Ban giám đốc toàn trường, GVCN chỉ lớp mình, ban cán sự không nhận điểm.</div></details>
+<div class="topbar noprint"><button onclick="goHome()">🏠 Trang chủ</button><button onclick="toggleStudentSurvey()">🎓 Học viên tick môn thi</button><button class="danger hidden" id="logoutTopBtn" onclick="logout()">🚪 Đăng xuất</button><span class="who" id="whoTop"></span></div>
+<details class="sample" id="sampleBanner"><summary>✅ Đã nạp danh sách chuẩn 408 học viên 12A1–12A11 + ĐTB lớp 10, 11 — bấm để xem chi tiết</summary><div style="margin-top:8px">ĐÃ NẠP DANH SÁCH CHUẨN: <b>408 học viên lớp 12A1–12A11</b> + ĐTB cả năm lớp 10, lớp 11 từng em (402 em đủ cả hai; 3 em thiếu ĐTB lớp 10, 3 em chưa có ĐTB 10/11 trong file). Đã loại 4 em có trong file điểm cũ nhưng không còn trong danh sách chuẩn. <b>Đã tích hợp điểm thi HK1 (CK) chỉ của lớp 12A3</b> (41 em, 286 ô điểm, đủ 7 môn; 1 em thiếu Ngữ văn) để <b>đánh giá sơ bộ</b> trước. 12A11 trong file chưa đúng nên đã bỏ; <b>các lớp khác để trống</b> chờ số liệu đúng, vẫn 🟠 vàng “thiếu dữ liệu”. File chưa có TX1–TX5/GK nên TB thi HK1 <b>không phải ĐTB HK1 chính thức</b>; nhập đủ cột điểm ở tab Nhập Excel/CSV app sẽ tự chuyển sang dự báo chính thức. Môn học từng lớp nạp theo ảnh thầy gửi; 4 môn thi xét riêng từng em: <b>Toán học + Ngữ văn bắt buộc 100%</b>, còn <b>2 môn tự chọn tick riêng cho từng em</b> ở cột ⭐ trong bảng Học viên &amp; dự báo (không tick chung cả lớp, không tick sẵn). Chưa tick đủ 2 môn tự chọn thì app báo “chưa chọn đủ môn thi”, chưa dự báo ĐXTN cho em đó. Đã nạp <b>GVCN 12A1–12A11</b> (hiện ở ô chọn lớp, bảng Tổng quan theo lớp, hồ sơ từng em và file báo cáo CSV). Đăng nhập mới xem được dữ liệu; Admin phân quyền GVCN/ban cán sự. Dữ liệu lưu chung trên Neon riêng của app, phân quyền ở máy chủ: Ban giám đốc toàn trường, GVCN chỉ lớp mình, ban cán sự không nhận điểm.</div></details>
 <main>
 <section class="card" id="loginCard"><h2>🔐 Đăng nhập theo phân quyền</h2>
 <div id="authLoading"><b>Đang kiểm tra đăng nhập…</b></div>
@@ -95,6 +95,19 @@ details.sample summary{cursor:pointer}
 <div id="recoveryOut" style="font-size:22px;font-weight:900;letter-spacing:.08em"></div></div></div>
 <p id="loginHelp"><small><b>Ban giám đốc/Admin:</b> toàn trường, cấp/khóa tài khoản, phân lớp cho GVCN. <b>GVCN:</b> chỉ lớp được phân công, nhập điểm/tick 4 môn/xem dự báo lớp mình. <b>Ban cán sự:</b> chỉ điểm danh/vi phạm lớp mình, không thấy điểm, dự báo hay báo cáo điểm. Tài khoản và dữ liệu lưu trên Neon riêng; máy chủ chỉ trả dữ liệu đúng lớp của GVCN, ban cán sự không nhận bất kỳ trường điểm nào.</small></p></div></section>
 
+<section class="card hidden" id="studentSurveyCard"><h2>🎓 Học viên tick môn thi tốt nghiệp</h2>
+<p><b>Bước 1 — Học viên tick trước:</b> chọn lớp, nhập <b>PIN lớp</b> GVCN đã báo, chọn đúng tên mình, tick <b>2 môn tự chọn</b> (Toán học + Ngữ văn bắt buộc sẵn) rồi gửi. <b>Bước 2 — GVCN tick lại/xác nhận sau</b> trên app; khi GVCN xác nhận, lựa chọn mới chính thức và đưa vào dự báo. Em không xem được điểm ở phần này.</p>
+<div class="row noprint">
+<div><label>Lớp của em</label><select id="stuClass"><option>12A1</option><option>12A2</option><option>12A3</option><option>12A4</option><option>12A5</option><option>12A6</option><option>12A7</option><option>12A8</option><option>12A9</option><option>12A10</option><option>12A11</option></select></div>
+<div><label>PIN lớp (GVCN báo)</label><input id="stuPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN lớp"></div>
+<button type="button" onclick="studentSurveyLogin()">Vào tick môn thi</button>
+<span id="stuMsg"></span></div>
+<div id="stuPick" class="hidden" style="margin-top:12px">
+<div class="row noprint"><div><label>Chọn đúng tên của em</label><select id="stuName" onchange="studentSurveyPick()"></select></div></div>
+<div id="stuSubjects" style="margin:10px 0"></div>
+<button type="button" onclick="submitStudentSurvey()">✅ Gửi lựa chọn cho GVCN xác nhận</button>
+<span id="stuSubmitMsg"></span></div></section>
+
 <nav id="tabs" class="noprint">
 <button onclick="goHome()">🏠 Trang chủ</button>
 <button data-t="tongquan" class="on" onclick="tab('tongquan')">📊 Tổng quan</button>
@@ -123,8 +136,24 @@ details.sample summary{cursor:pointer}
 <div><label>Nguy cơ</label><select id="fRisk" onchange="renderStudents()"><option value="">Tất cả</option><option value="red">🔴 Đỏ</option><option value="amber">🟠 Vàng</option><option value="green">🟢 An toàn</option></select></div>
 <div><label>Tìm tên</label><input id="fName" oninput="renderStudents()" placeholder="Gõ tên…"></div></div>
 <div class="card noprint" style="background:#fff8e1"><h3>⭐ 4 môn thi tốt nghiệp — xét riêng từng em</h3>
-<p><b>Toán học</b> và <b>Ngữ văn</b> là 2 môn bắt buộc, thi 100% (đã khóa sẵn, không bỏ tick được). Hai môn còn lại <b>mỗi em tự chọn khác nhau</b>: tick đúng <b>2 môn</b> ngay ở cột <b>⭐ 4 môn thi của em</b> trong bảng dưới, hoặc bấm tên em để tick trong hồ sơ. <b>Không áp dụng chung cho cả lớp.</b> Cảnh báo, môn cần tập trung, biện pháp và theo dõi HK2 ưu tiên đúng 4 môn của từng em; môn ngoài 4 môn vẫn tính ĐTB nhưng cảnh báo nhẹ, nguy cơ môn liệt chỉ xét 4 môn thi.</p>
-<p id="examProgress"></p></div>
+<p><b>Toán học</b> và <b>Ngữ văn</b> là 2 môn bắt buộc, thi 100% (đã khóa sẵn, không bỏ tick được). Hai môn còn lại <b>mỗi em tự chọn khác nhau</b>: <b>tick online ngay trên app</b> đúng <b>2 môn</b> ở cột <b>⭐ 4 môn thi của em</b> trong bảng dưới (GVCN lọc lớp mình rồi tick từng em), hoặc bấm tên em để tick trong hồ sơ — <b>mỗi lần tick tự lưu lên Neon</b>, không cần file Excel. File điều tra phía dưới chỉ là cách nhập hàng loạt khi đã điều tra trên giấy/Excel. <b>Không áp dụng chung cho cả lớp.</b> Cảnh báo, môn cần tập trung, biện pháp và theo dõi HK2 ưu tiên đúng 4 môn của từng em; môn ngoài 4 môn vẫn tính ĐTB nhưng cảnh báo nhẹ, nguy cơ môn liệt chỉ xét 4 môn thi.</p>
+<p id="examProgress"></p>
+<hr><h4>🎓 Học viên tick online trước — GVCN tick lại/xác nhận sau</h4>
+<p>Quy trình: <b>(1)</b> GVCN đặt <b>PIN lớp</b> ở đây và báo cho lớp; <b>(2)</b> học viên bấm nút <b>🎓 Học viên tick môn thi</b> ở thanh trên cùng, nhập PIN lớp, chọn đúng tên, tick 2 môn tự chọn và gửi (lưu Neon, trạng thái <b>chờ xác nhận</b>); <b>(3)</b> GVCN xem danh sách chờ dưới đây, <b>tick lại ở cột ⭐ trong bảng</b> nếu em tick chưa đúng, rồi bấm <b>Xác nhận</b> — lúc đó lựa chọn mới chính thức, dự báo nguy cơ/biện pháp mới tính theo 4 môn đó.</p>
+<div class="row noprint">
+<div><label>Lớp đặt PIN cho học viên tick</label><select id="surveyPinClass"></select></div>
+<div><label>PIN lớp mới (4–10 chữ số)</label><input id="surveyPinInput" inputmode="numeric" autocomplete="off" placeholder="VD 123456"></div>
+<button type="button" onclick="setSurveyPin()">Đặt / đổi PIN lớp</button>
+<span id="surveyPinMsg"></span></div>
+<div id="surveyPending" style="margin-top:10px"></div>
+<hr><h4>📋 Nhập file điều tra môn thi tốt nghiệp (hàng loạt, GVCN nhập = đã xác nhận)</h4>
+<p>GVCN điều tra từng em chọn 2 môn tự chọn rồi nhập file vào app: mỗi dòng <b>Lớp, Họ và tên, Môn tự chọn 1, Môn tự chọn 2</b> (file tick cột từng môn bằng x/✓/1, hoặc một cột ghi “Lịch sử, Địa lí”, app cũng đọc được). App tự tick đúng từng em, lưu Neon, rồi kết hợp <b>ĐTB cả năm lớp 10, ĐTB cả năm lớp 11, ĐTB HK1 lớp 12 và điểm thi HK1 (CK) của 4 môn thi</b> để dự báo ĐXTN, phân nguy cơ đỏ/vàng/an toàn và đề xuất biện pháp riêng từng em. Dòng chưa đủ 2 môn, trùng môn hoặc môn không thuộc lớp sẽ bị báo lỗi và <b>không ghi đè</b> lựa chọn cũ.</p>
+<div class="row noprint"><div><label>File điều tra môn thi (.csv/.xlsx/.xls)</label><input type="file" id="fileSurvey" accept=".csv,.xlsx,.xls"></div>
+<button type="button" onclick="importExamSurvey()">Nhập file điều tra</button>
+<button class="alt" type="button" onclick="downloadSurveyTemplate()">⬇ File mẫu điều tra ĐÃ CÓ TÊN</button>
+<a href="mau-nhap/mau-dieu-tra-mon-thi.csv" download><button class="alt" type="button">⬇ File mẫu điều tra (CSV)</button></a>
+<span id="surveyMsg"></span></div>
+<div id="surveyStats" style="margin-top:10px"></div></div>
 <div id="studentDetail"></div><p><small>Bấm vào tên học viên để xem mọi cột điểm HK1 từng môn, chẩn đoán và nội dung cần ôn.</small></p><div class="scroll"><table id="tblStudents"></table></div>
 <p><small>🔴 Đỏ: ĐXTN dự báo &lt; 5,00 hoặc có môn thi ≤ 1,00 (lớp 10–11: ĐTB HK1 &lt; 5,00). 🟠 Vàng: ĐXTN 5,00–&lt;5,50, hoặc môn thi thấp nhất ≤ 2,50, hoặc thiếu dữ liệu (lớp 10–11: ĐTB HK1 5,00–&lt;6,50). 🟢 An toàn: còn lại.</small></p></section>
 
@@ -135,7 +164,7 @@ details.sample summary{cursor:pointer}
 <p>Bước 1: tải file mẫu → Bước 2: GVCN/GVBM điền điểm lớp mình → Bước 3: chọn file, xem trước, bấm <b>Lưu vào app</b>. Cột TX nào không có thì để trống. Điểm dấu phẩy/dấu chấm đều được. Trùng Lớp + Họ tên sẽ cập nhật, không tạo trùng.</p>
 <p class="noprint"><a href="mau-nhap/mau-nhap-tat-ca-cot-diem-hk1.csv" download><button class="alt" type="button">⬇ File mẫu nhập TẤT CẢ cột điểm HK1 (CSV, mở bằng Excel)</button></a>
 <button class="alt" type="button" onclick="downloadTemplate()">⬇ File mẫu ĐÃ CÓ TÊN học viên + môn từng lớp (điền TX1–TX5/GK/CK)</button>
-<a href="mau-nhap/mau-theo-doi-hk2.csv" download><button class="alt" type="button">⬇ File mẫu theo dõi HK2</button></a></p>
+<a href="mau-nhap/mau-theo-doi-hk2.csv" download><button class="alt" type="button">⬇ File mẫu điểm HK2 đủ cột TX1–TX5/GK/CK</button></a></p>
 <div class="row noprint"><div><label>File điểm HK1 (.csv/.xlsx/.xls)</label><input type="file" id="fileHK1" accept=".csv,.xlsx,.xls"></div>
 <button onclick="previewImport()">Xem trước</button><button id="btnSaveImport" class="warn" disabled onclick="saveImport()">Lưu vào app</button></div>
 <div id="importPreview" style="margin-top:12px"></div>
@@ -154,22 +183,37 @@ details.sample summary{cursor:pointer}
 <p class="noprint"><button class="alt" onclick="resetSample()">↺ Khôi phục danh sách chuẩn 408 em trên Neon (xoá điểm đã nhập)</button>
 <button class="alt" onclick="loadState(true)">⟳ Tải lại dữ liệu mới nhất từ Neon</button> <span id="syncInfo"></span></p></section>
 
-<section id="hk2" class="tab card hidden"><h2>Theo dõi HK2</h2>
+<section id="hk2" class="tab card hidden"><h2>Theo dõi HK2 — nhập đủ cột điểm từng môn như HK1</h2>
 <div id="hk2Teacher">
-<h3>Ghi điểm TX / thi thử / chuyên cần / vi phạm</h3>
+<h3>📝 Bảng điểm HK2: TX1–TX5, GK, CK từng môn (không ghi lẻ từng lượt TX)</h3>
+<p>Mỗi môn ở HK2 cũng có <b>5 cột thường xuyên TX1–TX5, 1 cột GK, 1 cột CK</b> như HK1. Thầy chọn <b>lớp</b> rồi chọn <b>môn</b>, nhập điểm vào đúng cột của từng em ngay trong bảng dưới (cột nào chưa có điểm cứ để trống, nhập dần theo thời gian). App tự tính <b>ĐTB môn HK2 = (tổng TX có điểm + GK×2 + CK×3) ÷ (số cột TX có điểm + 5)</b>, so với ĐTB môn HK1, tính ĐTB HK2 tạm tính và cảnh báo môn thi đang yếu/giảm. Điểm tự lưu lên Neon sau mỗi ô nhập (dấu phẩy/dấu chấm đều được, từ 0 đến 10).</p>
+<div class="row noprint">
+<div><label>Lớp</label><select id="hk2Class" onchange="hk2ClassChanged()"></select></div>
+<div><label>Môn</label><select id="hk2Subject" onchange="hk2SubjectChanged()"></select></div>
+<button type="button" onclick="saveHK2Grid()">💾 Lưu bảng điểm HK2</button>
+<button class="alt" type="button" onclick="downloadTemplateHK2()">⬇ File mẫu điểm HK2 ĐÃ CÓ TÊN + môn (TX1–TX5/GK/CK)</button>
+<span id="hk2GridMsg"></span></div>
+<div id="hk2Summary" style="margin:10px 0"></div>
+<div class="scroll"><table id="tblHK2Grid" class="hk2grid"></table></div>
+<p><small>ĐTB HK2 hiện là <b>tạm tính theo các cột/môn đã nhập</b>. Khi đã nhập ít nhất một cột cho đủ mọi môn của lớp, app mới đưa ĐTB HK2 vào ĐTB lớp 12 = (HK1 + 2×HK2) ÷ 3 để dự báo; trước đó ĐTB lớp 12 vẫn tạm lấy HK1, nhưng điểm 4 môn thi dự báo đã cập nhật theo ĐTB môn HK2 của môn thi (nếu chưa có thi thử).</small></p>
+<hr>
+<h3>📥 Nhập điểm HK2 bằng file Excel/CSV (đủ cột TX1–TX5/GK/CK)</h3>
+<p>File mẫu: mỗi dòng là một học viên – một môn: <b>Lớp, Họ và tên, Môn, TX1, TX2, TX3, TX4, TX5, GK, CK</b> (giống file điểm HK1). Ô trống trong file <b>không xóa</b> điểm đã nhập trên app, nên nhập dần từng đợt TX/GK/CK được; nhập lại cùng file không nhân đôi. File cũ dạng Lớp/Họ tên/Loại/Môn/Điểm vẫn đọc được: dòng TX được đưa vào cột TX trống đầu tiên, Giữa kì 2 vào cột GK, thi thử/chuyên cần giữ như cũ.</p>
+<div class="row noprint"><div><label>File điểm HK2 (.csv/.xlsx/.xls)</label><input type="file" id="fileHK2" accept=".csv,.xlsx,.xls"></div>
+<button onclick="importHK2()">Nhập file HK2</button><span id="hk2Msg"></span></div>
+<hr>
+<h3>🎯 Thi thử / chuyên cần / vi phạm HK2</h3>
 <div class="row noprint">
 <div><label>Học viên</label><select id="tStudent"></select></div>
-<div><label>Loại</label><select id="tType"><option>TX</option><option>Giữa kì 2</option><option>Thi thử</option><option>Vắng không phép</option><option>Đi trễ</option><option>Vi phạm</option></select></div>
-<div><label>Môn (nếu có điểm)</label><select id="tSubject"></select></div>
-<div><label>Điểm / số buổi / mức</label><input id="tValue" placeholder="VD 6,5 hoặc 1"></div>
+<div><label>Loại</label><select id="tType"><option>Thi thử</option><option>Vắng không phép</option><option>Vắng có phép</option><option>Đi trễ</option><option>Vi phạm</option></select></div>
+<div><label>Môn (thi thử)</label><select id="tSubject"></select></div>
+<div><label>Điểm thi thử / số buổi / mức</label><input id="tValue" placeholder="VD 6,5 hoặc 1"></div>
 <div><label>Ngày</label><input id="tDate" type="date"></div>
 <div><label>Ghi chú</label><input id="tNote"></div>
 <button onclick="addTrack()">Lưu</button></div>
-<p><small>Thi thử: ghi 4 lượt (Toán, Ngữ văn, Tự chọn 1, Tự chọn 2) cùng ngày; app lấy đợt thi thử mới nhất đủ 4 môn để cập nhật ĐXTN dự báo. Hoặc nhập file mẫu theo dõi HK2 ở dưới.</small></p>
-<div class="row noprint"><div><label>File theo dõi HK2 (.csv/.xlsx)</label><input type="file" id="fileHK2" accept=".csv,.xlsx,.xls"></div>
-<button onclick="importHK2()">Nhập file HK2</button><span id="hk2Msg"></span></div>
-<h3>Cảnh báo HK2 (điểm giảm, vắng nhiều, vi phạm lặp lại)</h3><div id="hk2Alerts"></div>
-<h3>Lịch sử ghi nhận</h3><div class="scroll"><table id="tblTrack"></table></div>
+<p><small>Điểm TX/GK/CK của môn học nhập ở <b>bảng điểm HK2 phía trên</b>, không ghi lẻ ở đây nữa. Thi thử: ghi 4 lượt (Toán, Ngữ văn, Tự chọn 1, Tự chọn 2) cùng ngày; app lấy đợt thi thử mới nhất đủ 4 môn để cập nhật ĐXTN dự báo.</small></p>
+<h3>Cảnh báo HK2 (môn thi yếu/giảm so HK1, vắng nhiều, vi phạm lặp lại)</h3><div id="hk2Alerts"></div>
+<h3>Lịch sử thi thử / chuyên cần / vi phạm</h3><div class="scroll"><table id="tblTrack"></table></div>
 </div>
 <div id="hk2BCS" class="hidden"><h3>Ban cán sự: chỉ điểm danh và vi phạm</h3>
 <p>Em chỉ ghi vắng/trễ/vi phạm của lớp mình. Điểm số do giáo viên nhập bằng file và không hiển thị ở tài khoản ban cán sự.</p>
@@ -209,7 +253,8 @@ details.sample summary{cursor:pointer}
 <script>
 const KEY='canhBaoSomToanTruongHK1_v2_real408';
 const SUBJECTS=['Toán học','Ngữ văn','Vật lí','Hóa học','Sinh học','Lịch sử','Địa lí','Tin học','Công nghệ','Giáo dục kinh tế và pháp luật','Hoạt động trải nghiệm'];
-let role='', myClass='', pendingImport=[], currentUser=null;
+let role='', myClass='', pendingImport=[], currentUser=null, hk2Class='', hk2Subject='';
+const txCols=()=>5; // moi mon 5 cot TX nhu HK1
 const fmt=(x,d=2)=>x==null||isNaN(x)?'—':Number(x).toFixed(d).replace('.',',');
 const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
 const CLASS_GVCN={"12A1":"Phan Ngọc Trinh","12A2":"Phan Thanh Cường","12A3":"Nguyễn Văn Tâm","12A4":"Phạm Phùng Khánh Tú","12A5":"Nguyễn Thị Thanh Thúy","12A6":"Lê Thị Kim Xuyên","12A7":"Nguyễn Thị Thanh Vân","12A8":"Lê Quang Trãi","12A9":"Võ Thị Trúc Ba","12A10":"Lê Thị Thanh Tuyền","12A11":"Đặng Tấn Phong"};
@@ -219,10 +264,10 @@ const CLASS_SUBJECTS={"12A1": ["Toán học", "Vật lí", "Sinh học", "Ngữ 
 const ROSTER=[]; // danh sach 408 em nam o may chu (Neon), khong nam trong file tinh
 function sampleData(){ // danh sach chuan 408 em + DTB ca nam lop 10/11; diem HK1 lop 12 de trong cho nhap
   const st=ROSTER.map((r,i)=>{const detail={};(CLASS_SUBJECTS[r[0]]||[]).forEach(m=>detail[m]={tx:[null,null,null,null,null],gk:null,ck:null});
-    return{id:i+1,name:r[1],cls:r[0],dtb10:r[2],dtb11:r[3],hk1:{},dtbHK1:null,dtbHK2:null,detail,
+    return{id:i+1,name:r[1],cls:r[0],dtb10:r[2],dtb11:r[3],hk1:{},hk2:{},detail2:{},dtbHK1:null,dtbHK2:null,detail,
       subjects:CLASS_SUBJECTS[r[0]],tc1Name:'',tc2Name:'',kk:0,ut:0,sample:false}});
   return{students:st,tracks:[],examChoiceV2:true};}
-let DB={students:[],tracks:[],examChoiceV2:true,accounts:[],audit:[],gvcnByClass:Object.assign({},CLASS_GVCN)};
+let DB={students:[],tracks:[],examChoiceV2:true,accounts:[],audit:[],surveyPinClasses:[],gvcnByClass:Object.assign({},CLASS_GVCN)};
 let stateVersion=null,saveTimer=null,saving=false;
 function syncMsg(t){const e=document.getElementById('syncInfo');if(e)e.textContent=t}
 function save(){if(!currentUser)return;clearTimeout(saveTimer);syncMsg('⏳ Đang lưu lên Neon…');
@@ -249,8 +294,8 @@ async function loadState(announce){const r=await fetch('/api/state',{cache:'no-s
  currentUser=j.user;role=j.user.role;myClass=j.user.cls||'';stateVersion=j.version;
  DB.students=j.data.students||[];DB.tracks=j.data.tracks||[];
  DB.gvcnByClass=Object.assign({},CLASS_GVCN,j.data.gvcnByClass||{});
- DB.accounts=j.accounts||[];DB.audit=j.audit||[];
- DB.students.forEach(x=>{if(CLASS_SUBJECTS[x.cls])x.subjects=CLASS_SUBJECTS[x.cls]});
+ DB.accounts=j.accounts||[];DB.audit=j.audit||[];DB.surveyPinClasses=j.data.surveyPinClasses||[];
+ DB.students.forEach(x=>{if(CLASS_SUBJECTS[x.cls])x.subjects=CLASS_SUBJECTS[x.cls];x.hk1=x.hk1||{};x.detail=x.detail||{};x.hk2=x.hk2||{};x.detail2=x.detail2||{};recomputeHK1(x);recomputeHK2(x)});
  if(announce)syncMsg('✅ Đã tải dữ liệu mới nhất từ Neon');
  applyRole();return true}
 function classes(){return [...new Set(DB.students.map(s=>s.cls))].sort()}
@@ -344,7 +389,14 @@ async function resetPin(id){if(role!=='admin')return;const a=DB.accounts.find(x=
   alert('Đã đặt PIN tạm cho '+who+'. Dặn người nhận: đăng nhập bằng PIN tạm → đổi thành PIN của mình ngay → tạo mã khôi phục ghi cất riêng.')}catch(e){alert(e.message)}}
 async function toggleAccount(id){if(role!=='admin')return;
  try{await apiPost('/api/accounts',{action:'toggle',id});await loadState()}catch(e){alert(e.message)}}
-function dtb12(s){if(s.dtbHK2!=null)return (s.dtbHK1+2*s.dtbHK2)/3;return s.dtbHK1}
+function emptyDetail(){return{tx:[null,null,null,null,null],gk:null,ck:null}}
+function detail2Of(s,m){s.detail2=s.detail2||{};if(!s.detail2[m])s.detail2[m]=emptyDetail();const d=s.detail2[m];d.tx=Array.from({length:5},(_,i)=>d.tx&&d.tx[i]!=null?d.tx[i]:null);return d}
+function recomputeHK2(s){s.hk2={};Object.keys(s.detail2||{}).forEach(m=>{const a=subjectAvg(s.detail2[m]);if(a!=null)s.hk2[m]=a});
+ const vals=Object.values(s.hk2);if(vals.length)s.dtbHK2=+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2);return s.dtbHK2}
+function hk2EnteredSubjects(s){return Object.keys(s.hk2||{}).length}
+function hk2Cells(s){let filled=0;Object.values(s.detail2||{}).forEach(d=>{filled+=(d.tx||[]).filter(v=>v!=null).length+(d.gk!=null?1:0)+(d.ck!=null?1:0)});return filled}
+function hk2Usable(s){const n=(s.subjects&&s.subjects.length)||0;return s.dtbHK2!=null&&(hk2EnteredSubjects(s)>=n&&n>0||hk2EnteredSubjects(s)===0)}
+function dtb12(s){if(s.dtbHK1==null)return null;if(hk2Usable(s))return (s.dtbHK1+2*s.dtbHK2)/3;return s.dtbHK1}
 function examScores(s){
   const trials=DB.tracks.filter(t=>t.sid===s.id&&t.type==='Thi thử');
   const dates=[...new Set(trials.map(t=>t.date))].sort().reverse();
@@ -352,8 +404,21 @@ function examScores(s){
     const get=m=>{const r=day.find(t=>t.subject===m);return r?num(r.value):null};
     const arr=[get('Toán học'),get('Ngữ văn'),get('Tự chọn 1'),get('Tự chọn 2')];
     if(arr.every(v=>v!=null))return{scores:arr,source:'Thi thử '+d};}
-  return{scores:[s.hk1['Toán học']??null,s.hk1['Ngữ văn']??null,s.hk1[s.tc1Name]??null,s.hk1[s.tc2Name]??null],source:'Tạm lấy HK1'};
+  const pickScore=m=>{if(!m)return null;
+   if(s.hk2&&s.hk2[m]!=null)return s.hk2[m]; // HK2 dang hoc: DTB mon HK2 cap nhat hon
+   const ck=s.detail&&s.detail[m]?s.detail[m].ck:null;
+   if(ck!=null)return ck; // diem thi HK1 cua mon thi
+   return s.hk1[m]??null};
+  const exam4=examSubjects(s);
+  const anyHK2=exam4.some(m=>s.hk2&&s.hk2[m]!=null);
+  const allCK=exam4.length===4&&exam4.every(m=>s.detail&&s.detail[m]&&s.detail[m].ck!=null);
+  return{scores:[pickScore('Toán học'),pickScore('Ngữ văn'),pickScore(s.tc1Name),pickScore(s.tc2Name)],
+   source:anyHK2?'ĐTB môn HK2 (cột đã nhập); môn chưa nhập HK2 lấy điểm thi HK1':(allCK?'Điểm thi HK1 (CK) của 4 môn thi':'Điểm thi HK1 (CK), môn thiếu CK tạm lấy ĐTB môn HK1')};
 }
+function recomputeHK1(s){const cks=[];(s.subjects||[]).forEach(m=>{const d=(s.detail||{})[m];if(!d)return;
+  const a=subjectAvg(d);if(a!=null)s.hk1[m]=a;if(d.ck!=null)cks.push(d.ck)});
+ s.hk1CkCoverage=cks.length;
+ s.dtbHK1Prelim=cks.length?+(cks.reduce((a,b)=>a+b,0)/cks.length).toFixed(2):null;return s.dtbHK1Prelim}
 function forecast(s){
   const is12=s.cls.startsWith('12');const ex=examScores(s);
   const missingChoice=!choiceComplete(s);const missing=(missingChoice||s.dtb10==null||s.dtb11==null||s.dtbHK1==null||ex.scores.some(v=>v==null));
@@ -364,12 +429,31 @@ function forecast(s){
   const dxtn=(years==null||tbThi==null)?null:((tbThi+(s.kk||0)/4)+years)/2+(s.ut||0);
   const tbMin=years==null?null:Math.max(0,2*(5-(s.ut||0))-years-(s.kk||0)/4);
   const minEx=ex.scores.some(v=>v==null)?null:Math.min(...ex.scores);
-  const examCK=examSubjects(s).map(m=>s.detail&&s.detail[m]?s.detail[m].ck:null).filter(v=>v!=null);
-  const examWeak=examSubjects(s).filter(m=>s.hk1[m]!=null&&s.hk1[m]<5);
+  const examCK=examSubjects(s).map(m=>(s.detail2&&s.detail2[m]&&s.detail2[m].ck!=null)?s.detail2[m].ck:(s.detail&&s.detail[m]?s.detail[m].ck:null)).filter(v=>v!=null);
+  const examWeak=examSubjects(s).filter(m=>{const v=(s.hk2&&s.hk2[m]!=null)?s.hk2[m]:s.hk1[m];return v!=null&&v<5});
   let risk='green';
   if((dxtn!=null&&dxtn<5)||(minEx!=null&&minEx<=1)||examCK.some(v=>v<=1))risk='red';
   else if(missing||(dxtn!=null&&dxtn<5.5)||(minEx!=null&&minEx<=2.5)||examWeak.length)risk='amber';
-  return{is12,risk,ex,years,dxtn,tbThi,tbMin,minEx,missing,missingChoice,dtb12:dtb12(s),examWeak};
+  // Danh gia SO BO tu diem thi HK1 (CK) khi chua du TX/GK hoac chua chot mon tu chon:
+  // tam lay TB thi HK1 lam DTB lop 12 du kien; chua chot mon thi thi tinh khoang thap-cao.
+  let prelim=false,dxtnLow=null,dxtnHigh=null,avgCK=null,ckCov=0;
+  const ckMap={};(s.subjects||[]).forEach(m=>{const v=s.detail&&s.detail[m]?s.detail[m].ck:null;if(v!=null)ckMap[m]=v});
+  const ckVals=Object.values(ckMap);ckCov=ckVals.length;
+  if(dxtn==null&&ckVals.length){
+    prelim=true;avgCK=+(ckVals.reduce((a,b)=>a+b,0)/ckVals.length).toFixed(2);
+    const yearsP=(s.dtb10==null||s.dtb11==null)?null:(s.dtb10+2*s.dtb11+3*avgCK)/6;
+    const electCK=Object.entries(ckMap).filter(([m])=>!['Toán học','Ngữ văn'].includes(m)).map(([,v])=>v).sort((a,b)=>a-b);
+    const chosen=choiceComplete(s)?electivesOf(s).map(m=>ckMap[m]):null;
+    const mk=e2=>(yearsP==null||ckMap['Toán học']==null||ckMap['Ngữ văn']==null||!e2||e2.some(v=>v==null))?null:
+      (((ckMap['Toán học']+ckMap['Ngữ văn']+e2[0]+e2[1])/4+(s.kk||0)/4)+yearsP)/2+(s.ut||0);
+    if(chosen&&chosen.every(v=>v!=null)){dxtnLow=dxtnHigh=mk(chosen)}
+    else if(electCK.length>=2){dxtnLow=mk(electCK.slice(0,2));dxtnHigh=mk(electCK.slice(-2))}
+    const minComp=Math.min(...['Toán học','Ngữ văn'].map(m=>ckMap[m]).filter(v=>v!=null));
+    if(minComp<=1||(dxtnHigh!=null&&dxtnHigh<5))risk='red';
+    else if(dxtnLow==null||dxtnLow<5.5||minComp<=2.5||avgCK<5)risk='amber';
+    else risk='green';
+  }
+  return{is12,risk,ex,years,dxtn,tbThi,tbMin,minEx,missing,missingChoice,dtb12:dtb12(s),examWeak,prelim,dxtnLow,dxtnHigh,avgCK,ckCov};
 }
 const ELECTIVES=SUBJECTS.filter(m=>!['Toán học','Ngữ văn','Hoạt động trải nghiệm'].includes(m));
 function electivesOf(s){return [s.tc1Name,s.tc2Name].filter(Boolean)}
@@ -458,15 +542,18 @@ function applyRole(){const bcs=role==='bcs',logged=!!currentUser;document.body.c
  if(bcs)tab('hk2');else tab('tongquan');renderAll();renderAuth();}
 function renderAll(){if(!currentUser){renderAuth();return}
  const cs=classes();
- document.getElementById('fClass').innerHTML='<option value="">Tất cả lớp được xem</option>'+(role==='admin'?cs:[myClass]).map(c=>'<option value="'+c+'">'+classLabel(c)+'</option>').join('');
+ const _fc=document.getElementById('fClass'),_prevClass=_fc?_fc.value:'';
+ _fc.innerHTML='<option value="">Tất cả lớp được xem</option>'+(role==='admin'?cs:[myClass]).map(c=>'<option value="'+c+'">'+classLabel(c)+'</option>').join('');
+ if(_prevClass&&[..._fc.options].some(o=>o.value===_prevClass))_fc.value=_prevClass;
  document.querySelectorAll('.scopeLbl').forEach(e=>e.textContent=role==='admin'?'(cả trường)':'('+classLabel(myClass)+')');
  const vis=visible(),fs=vis.map(s=>({s,f:forecast(s)}));
  const cnt=r=>fs.filter(x=>x.f.risk===r).length;
  const hk1Vals=vis.map(s=>s.dtbHK1).filter(v=>v!=null);const avgHK1=hk1Vals.length?hk1Vals.reduce((a,b)=>a+b,0)/hk1Vals.length:null;
+ const prelimVals=vis.map(s=>s.dtbHK1Prelim).filter(v=>v!=null);const avgPrelim=prelimVals.length?prelimVals.reduce((a,b)=>a+b,0)/prelimVals.length:null;
  const g12=fs.filter(x=>x.f.is12);
  document.getElementById('kpis').innerHTML=
   '<div class="kpi"><span>Học viên</span><b>'+vis.length+'</b><small>'+(role==='admin'?cs.length+' lớp':classLabel(myClass))+'</small></div>'+
-  '<div class="kpi"><span>ĐTB HK1 bình quân</span><b>'+fmt(avgHK1)+'</b></div>'+
+  '<div class="kpi"><span>'+(avgHK1!=null?'ĐTB HK1 bình quân':'TB thi HK1 sơ bộ ('+prelimVals.length+' em có điểm)')+'</span><b>'+fmt(avgHK1!=null?avgHK1:avgPrelim)+'</b>'+(avgHK1==null&&prelimVals.length?'<small>chỉ 12A3, chưa TX/GK</small>':'')+'</div>'+
   '<div class="kpi red"><span>🔴 Nguy cơ đỏ</span><b>'+cnt('red')+'</b><small>'+fmt(vis.length?cnt('red')/vis.length*100:0,1)+'%</small></div>'+
   '<div class="kpi amber"><span>🟠 Nguy cơ vàng</span><b>'+cnt('amber')+'</b></div>'+
   '<div class="kpi green"><span>🟢 An toàn</span><b>'+cnt('green')+'</b></div>'+
@@ -475,7 +562,7 @@ function renderAll(){if(!currentUser){renderAuth();return}
  let h='<tr><th>Lớp</th><th>Giáo viên chủ nhiệm</th><th>Sĩ số</th><th>ĐTB HK1 BQ</th><th>🔴 Đỏ</th><th>🟠 Vàng</th><th>🟢 An toàn</th><th>Tỉ lệ đỏ</th><th></th></tr>';
  (role==='admin'?cs:[myClass]).forEach(c=>{const rows=fs.filter(x=>x.s.cls===c);if(!rows.length)return;
   const r=rows.filter(x=>x.f.risk==='red').length;
-  h+='<tr><td><b>'+c+'</b></td><td>'+gvcnOf(c)+'</td><td>'+rows.length+'</td><td>'+(()=>{const v=rows.map(x=>x.s.dtbHK1).filter(x=>x!=null);return v.length?fmt(v.reduce((a,b)=>a+b,0)/v.length):'chờ HK1'})()+'</td><td>'+r+'</td><td>'+rows.filter(x=>x.f.risk==='amber').length+'</td><td>'+rows.filter(x=>x.f.risk==='green').length+'</td><td>'+fmt(r/rows.length*100,1)+'%</td><td><div class="bar"><i style="width:'+(r/rows.length*100)+'%;background:var(--red)"></i></div></td></tr>'});
+  h+='<tr><td><b>'+c+'</b></td><td>'+gvcnOf(c)+'</td><td>'+rows.length+'</td><td>'+(()=>{const v=rows.map(x=>x.s.dtbHK1).filter(x=>x!=null);if(v.length)return fmt(v.reduce((a,b)=>a+b,0)/v.length);const pv=rows.map(x=>x.s.dtbHK1Prelim).filter(x=>x!=null);return pv.length?fmt(pv.reduce((a,b)=>a+b,0)/pv.length)+' <small>(thi HK1 sơ bộ)</small>':'chờ điểm HK1'})()+'</td><td>'+r+'</td><td>'+rows.filter(x=>x.f.risk==='amber').length+'</td><td>'+rows.filter(x=>x.f.risk==='green').length+'</td><td>'+fmt(r/rows.length*100,1)+'%</td><td><div class="bar"><i style="width:'+(r/rows.length*100)+'%;background:var(--red)"></i></div></td></tr>'});
  document.getElementById('tblClass').innerHTML=h;
  // theo mon
  h='<tr><th>Môn</th><th>Số cột TX</th><th>ĐTB môn HK1 BQ</th><th>CK/thi HK1 BQ</th><th>Số em yếu (&lt;5)</th><th>% dưới 5,0</th><th>% từ 8,0</th></tr>';
@@ -488,18 +575,145 @@ function renderAll(){if(!currentUser){renderAuth();return}
 
 function tickHTML(prefix,selected,allowed){return (allowed||ELECTIVES).map(m=>'<label style="display:inline-block;margin:4px 10px 4px 0;font-weight:600"><input type="checkbox" class="'+prefix+'" value="'+m+'"'+(selected.includes(m)?' checked':'')+'> '+m+'</label>').join('')}
 function renderExamProgress(){const el=document.getElementById('examProgress');if(!el)return;const vis=visible();const done=vis.filter(choiceComplete).length;
- el.innerHTML='<b>Đã tick đủ 2 môn tự chọn: '+done+'/'+vis.length+' em</b>'+(done<vis.length?' — còn '+(vis.length-done)+' em chưa chọn đủ, các em này chưa dự báo ĐXTN.':' — đủ 4 môn thi cho mọi em trong phạm vi đang xem.');}
+ renderSurveyStats();el.innerHTML='<b>Đã tick đủ 2 môn tự chọn: '+done+'/'+vis.length+' em</b>'+(done<vis.length?' — còn '+(vis.length-done)+' em chưa chọn đủ, các em này chưa dự báo ĐXTN.':' — đủ 4 môn thi cho mọi em trong phạm vi đang xem.');}
+const SUBJECT_ALIASES={'toán':'Toán học','toan':'Toán học','toán học':'Toán học','văn':'Ngữ văn','ngữ văn':'Ngữ văn','vật lí':'Vật lí','vật lý':'Vật lí','lí':'Vật lí','lý':'Vật lí','hóa':'Hóa học','hoá':'Hóa học','hóa học':'Hóa học','sinh':'Sinh học','sinh học':'Sinh học','sử':'Lịch sử','lịch sử':'Lịch sử','địa':'Địa lí','địa lí':'Địa lí','địa lý':'Địa lí','tin':'Tin học','tin học':'Tin học','công nghệ':'Công nghệ','ktpl':'Giáo dục kinh tế và pháp luật','gdktpl':'Giáo dục kinh tế và pháp luật','kinh tế pháp luật':'Giáo dục kinh tế và pháp luật','giáo dục kinh tế và pháp luật':'Giáo dục kinh tế và pháp luật','giáo dục kinh tế pháp luật':'Giáo dục kinh tế và pháp luật'};
+function normalizeSubject(v){const t=String(v??'').trim().toLowerCase().replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim();return SUBJECT_ALIASES[t]||''}
+function subjectsInText(v){const t=String(v??'').toLowerCase().replace(/\s+/g,' ');
+ const hits=[];
+ Object.entries(SUBJECT_ALIASES).forEach(([a,m])=>{let i=t.indexOf(a);
+  while(i>=0){hits.push({m,i,len:a.length});i=t.indexOf(a,i+a.length)}});
+ hits.sort((x,y)=>y.len-x.len||x.i-y.i);
+ const used=[],out=[];
+ hits.forEach(h=>{if(used.some(u=>h.i<u.i+u.len&&u.i<h.i+h.len))return;used.push(h);out.push(h)});
+ return out.sort((a,b)=>a.i-b.i).map(h=>h.m).filter((m,i,arr)=>arr.indexOf(m)===i)}
+function parseElectiveRow(r){
+ let found=[];
+ ['Môn tự chọn 1','Môn tự chọn 2','Tự chọn 1','Tự chọn 2','Nguyện vọng 1','Nguyện vọng 2','Môn thi 3','Môn thi 4','Môn chọn 1','Môn chọn 2']
+  .forEach(k=>{const m=normalizeSubject(pick(r,[k]));if(m)found.push(m)});
+ if(!found.length){const combined=pick(r,['Môn tự chọn','2 môn tự chọn','Môn thi tự chọn','4 môn thi','Môn thi tốt nghiệp','Nguyện vọng','Môn chọn']);
+  if(String(combined).trim()&&!String(combined).trim().startsWith('='))found=subjectsInText(combined)}
+ if(!found.length){ // file tick cot tung mon: x / ✓ / 1 / co
+  Object.keys(r).forEach(k=>{const m=normalizeSubject(k.replace(/^chọn\s+/i,''));
+   const v=String(r[k]??'').trim().toLowerCase();
+   if(m&&['x','✓','✔','1','có','co','yes','true','chọn'].includes(v))found.push(m)})}
+ found=[...new Set(found)].filter(m=>!['Toán học','Ngữ văn'].includes(m));
+ return found;}
+function pendingSurvey(s){return s.surveyChoice&&s.surveyChoice.status==='pending'?s.surveyChoice:null}
+function renderSurveyStats(){const el=document.getElementById('surveyStats');if(!el)return;
+ const vis=visible(),done=vis.filter(choiceComplete),pend=vis.filter(s=>pendingSurvey(s));
+ const pc=document.getElementById('surveyPinClass');
+ if(pc){const prev=pc.value,list=role==='admin'?classes():(myClass?[myClass]:[]);
+  pc.innerHTML=list.map(c=>'<option value="'+c+'">'+classLabel(c)+((DB.surveyPinClasses||[]).includes(c)?' — đã đặt PIN':' — chưa đặt PIN')+'</option>').join('');
+  if(prev&&list.includes(prev))pc.value=prev}
+ const pl=document.getElementById('surveyPending');
+ if(pl)pl.innerHTML=pend.length?'<b>⏳ Học viên đã tick online, chờ GVCN tick lại/xác nhận: '+pend.length+' em</b>'+
+  '<div class="scroll" style="max-height:260px"><table><tr><th>Lớp</th><th>Họ và tên</th><th>Em tick online</th><th>Đang xác nhận chính thức</th><th>GVCN xác nhận</th></tr>'+
+  pend.map(s=>{const q=pendingSurvey(s);return '<tr><td><b>'+s.cls+'</b></td><td><b>'+s.name+'</b><br><small>'+(q.at?new Date(q.at).toLocaleString('vi-VN'):'')+'</small></td>'+
+   '<td>Toán học, Ngữ văn, <b>'+q.tc1+', '+q.tc2+'</b></td><td>'+(choiceComplete(s)?'Toán học, Ngữ văn, '+electivesOf(s).join(', '):'Chưa xác nhận')+'</td>'+
+   '<td><button type="button" onclick="confirmSurvey('+s.id+',\'pending\')">✅ Xác nhận đúng như em tick</button> '+
+   '<button class="alt" type="button" onclick="retickSurvey('+s.id+')">✏️ Tick lại ở bảng dưới</button> '+
+   (choiceComplete(s)?'<button class="alt" type="button" onclick="confirmSurvey('+s.id+',\'current\')">Xác nhận lựa chọn đang tick</button>':'')+'</td></tr>'}).join('')+'</table></div>'
+  :'<small>Chưa có học viên nào tick online chờ xác nhận trong phạm vi đang xem.</small>';
+ if(!done.length){el.innerHTML='<small>Chưa có em nào được GVCN xác nhận đủ 2 môn tự chọn trong phạm vi đang xem'+(pend.length?' ('+pend.length+' em đang chờ xác nhận)':'')+'.</small>';return}
+ const counts={};done.forEach(s=>electivesOf(s).forEach(m=>counts[m]=(counts[m]||0)+1));
+ el.innerHTML='<b>Thống kê môn tự chọn đã xác nhận</b> <small>('+done.length+'/'+vis.length+' em đã xác nhận; '+pend.length+' em chờ xác nhận; Toán + Ngữ văn bắt buộc 100%)</small>'+
+  '<div class="scroll" style="max-height:220px"><table><tr><th>Môn tự chọn</th><th>Số em chọn</th><th>Tỉ lệ</th></tr>'+
+  Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([m,n])=>'<tr><td>'+m+'</td><td>'+n+'</td><td>'+fmt(n/done.length*100,1)+'%</td></tr>').join('')+'</table></div>';}
+async function setSurveyPin(){if(!guardScore())return;
+ const cls=document.getElementById('surveyPinClass').value,pin=document.getElementById('surveyPinInput').value.trim();
+ if(role==='gvcn'&&cls!==myClass)return alert('GVCN chỉ đặt PIN cho lớp mình.');
+ if(!/^\d{4,10}$/.test(pin))return alert('PIN lớp là 4–10 chữ số (VD 123456).');
+ try{await apiPost('/api/survey',{action:'setPin',cls,pin});
+  if(!(DB.surveyPinClasses||[]).includes(cls))DB.surveyPinClasses.push(cls);
+  document.getElementById('surveyPinInput').value='';renderSurveyStats();
+  document.getElementById('surveyPinMsg').innerHTML='✅ Đã đặt PIN lớp <b>'+cls+'</b>. Báo PIN này cho học viên lớp '+cls+' tick môn thi; không dùng PIN đăng nhập của GVCN.';
+ }catch(e){alert(e.message)}}
+function confirmSurvey(id,mode){const s=DB.students.find(x=>x.id===id);if(!s||!guardScore(s.cls))return;
+ const q=pendingSurvey(s);if(!q)return;
+ if(mode==='pending'){s.tc1Name=q.tc1;s.tc2Name=q.tc2}
+ else if(!choiceComplete(s))return alert('Tick đủ 2 môn tự chọn cho '+s.name+' ở cột ⭐ trước rồi mới xác nhận.');
+ s.surveyChoice={tc1:s.tc1Name,tc2:s.tc2Name,status:'confirmed',at:new Date().toISOString()};
+ save();renderAll();tab('hocvien');
+ document.getElementById('surveyMsg').innerHTML='✅ GVCN đã xác nhận 4 môn thi của <b>'+s.name+'</b>: Toán học, Ngữ văn, '+s.tc1Name+', '+s.tc2Name+' — đã lưu Neon, dự báo nguy cơ/biện pháp cập nhật.';}
+function retickSurvey(id){const s=DB.students.find(x=>x.id===id);if(!s)return;
+ document.getElementById('fClass').value=s.cls;document.getElementById('fName').value=s.name;renderStudents();
+ document.getElementById('tblStudents').scrollIntoView({behavior:'smooth'});
+ document.getElementById('surveyMsg').innerHTML='✏️ Tick lại 2 môn tự chọn cho <b>'+s.name+'</b> ở cột ⭐ trong bảng dưới, xong quay lên bấm <b>Xác nhận lựa chọn đang tick</b>.';}
+let stuSurvey={cls:'',pin:'',students:[]};
+function toggleStudentSurvey(){const c=document.getElementById('studentSurveyCard');c.classList.toggle('hidden');
+ if(!c.classList.contains('hidden'))c.scrollIntoView({behavior:'smooth'})}
+async function studentSurveyLogin(){
+ const cls=document.getElementById('stuClass').value,pin=document.getElementById('stuPin').value.trim();
+ if(!pin)return alert('Em nhập PIN lớp GVCN đã báo nhé.');
+ try{const j=await apiPost('/api/survey',{action:'list',cls,pin});
+  stuSurvey={cls,pin,students:j.students||[]};
+  document.getElementById('stuMsg').innerHTML='✅ Lớp <b>'+cls+'</b>'+(j.gvcn?' — GVCN '+j.gvcn:'')+'. Chọn đúng tên của em.';
+  document.getElementById('stuName').innerHTML='<option value="">— Chọn tên của em —</option>'+
+   stuSurvey.students.map(x=>'<option value="'+x.id+'">'+x.name+(x.pending?' (đã tick, chờ GVCN xác nhận)':x.confirmed.length===2?' (GVCN đã xác nhận)':'')+'</option>').join('');
+  document.getElementById('stuPick').classList.remove('hidden');
+  document.getElementById('stuSubjects').innerHTML='';document.getElementById('stuSubmitMsg').textContent='';
+ }catch(e){alert(e.message)}}
+function studentSurveyPick(){const id=Number(document.getElementById('stuName').value);
+ const st=stuSurvey.students.find(x=>x.id===id),box=document.getElementById('stuSubjects');
+ if(!st){box.innerHTML='';return}
+ const pre=st.pending?[st.pending.tc1,st.pending.tc2]:st.confirmed;
+ box.innerHTML='<b>'+st.name+' — '+st.cls+'</b><br>☑ Toán học · ☑ Ngữ văn <small>(bắt buộc)</small><br>'+
+  '<b>Tick đúng 2 môn tự chọn của em:</b><br>'+
+  (st.subjects||[]).filter(m=>!['Toán học','Ngữ văn'].includes(m)).map(m=>
+   '<label style="display:inline-block;margin:6px 14px 6px 0;font-weight:650"><input type="checkbox" class="stuTick" value="'+m+'"'+(pre.includes(m)?' checked':'')+'> '+m+'</label>').join('')+
+  (st.pending?'<p><small>Em đã gửi: '+st.pending.tc1+', '+st.pending.tc2+' — đang chờ GVCN xác nhận. Tick lại rồi gửi sẽ thay lựa chọn chờ xác nhận.</small></p>':
+   st.confirmed.length===2?'<p><small>GVCN đã xác nhận: '+st.confirmed.join(', ')+'. Tick khác rồi gửi sẽ chờ GVCN xác nhận lại.</small></p>':'');}
+async function submitStudentSurvey(){const id=Number(document.getElementById('stuName').value);
+ if(!id)return alert('Em chọn đúng tên của mình trước nhé.');
+ const picked=[...document.querySelectorAll('.stuTick:checked')].map(x=>x.value);
+ if(picked.length!==2)return alert('Em tick đúng 2 môn tự chọn nhé (đang tick '+picked.length+').');
+ try{const j=await apiPost('/api/survey',{action:'submit',cls:stuSurvey.cls,pin:stuSurvey.pin,studentId:id,tc1:picked[0],tc2:picked[1]});
+  document.getElementById('stuSubmitMsg').innerHTML='✅ Đã gửi lựa chọn của <b>'+j.name+'</b>: Toán học, Ngữ văn, '+j.tc1+', '+j.tc2+'. <b>Chờ GVCN tick lại/xác nhận</b> mới chính thức nhé.';
+  const st=stuSurvey.students.find(x=>x.id===id);if(st)st.pending={tc1:j.tc1,tc2:j.tc2,at:new Date().toISOString()};
+ }catch(e){alert(e.message)}}
+async function importExamSurvey(){if(!guardScore())return;
+ const f=document.getElementById('fileSurvey').files[0];if(!f){alert('Thầy chọn file điều tra môn thi trước giúp em.');return}
+ try{const rows=await readRows(f,true);let ok=0,blank=0;const errors=[];
+  rows.forEach((r,idx)=>{
+   const cls=String(pick(r,['Lớp','Lop'])).trim(),name=String(pick(r,['Họ và tên','Họ và tên học viên','Họ tên học sinh','Họ tên','Ho va ten'])).trim();
+   if(!cls&&!name)return;
+   if(!cls||!/^12A\d+$/.test(cls)||name.startsWith('Tổng số'))return; // dong tong/huong dan
+   if(!canAccessClass(cls))return; // GVCN nhap file toan truong: chi lay lop minh
+   const found=parseElectiveRow(r);
+   if(!found.length){blank++;return}
+   const matches=DB.students.filter(x=>x.cls===cls&&x.name.toLowerCase()===name.toLowerCase()&&canAccessClass(x.cls));
+   if(!matches.length){errors.push(cls+' '+name+': không khớp danh sách/lớp được xem');return}
+   if(matches.length>1){errors.push(cls+' '+name+': trùng họ tên trong lớp, tick tay trong hồ sơ');return}
+   const st=matches[0],allowed=electiveOptions(st);
+   if(found.length!==2){errors.push(cls+' '+name+': chọn '+found.length+' môn tự chọn ('+found.join(', ')+'), cần đúng 2');return}
+   const bad=found.filter(m=>!allowed.includes(m));
+   if(bad.length){errors.push(cls+' '+name+': môn '+bad.join(', ')+' không thuộc tổ hợp lớp '+cls);return}
+   st.tc1Name=found[0];st.tc2Name=found[1];ok++});
+  save();renderAll();tab('hocvien');
+  document.getElementById('surveyMsg').innerHTML='✅ Đã nhập điều tra cho <b>'+ok+'</b> em'
+   +(blank?'; bỏ qua '+blank+' dòng chưa chọn môn':'')
+   +(errors.length?'; <b style="color:var(--red)">'+errors.length+' dòng lỗi chưa ghi:</b> '+errors.slice(0,8).join('; ')+(errors.length>8?'…':''):'')
+   +'. Dự báo nguy cơ/biện pháp đã cập nhật theo ĐTB 10, 11, ĐTB HK1 và điểm thi HK1 của 4 môn.';
+ }catch(e){alert(e.message)}}
+function downloadSurveyTemplate(){if(!guardScore())return;
+ const rows=[['Lớp','Họ và tên','Môn tự chọn 1','Môn tự chọn 2','Ghi chú']];
+ visible().forEach(st=>rows.push([st.cls,st.name,st.tc1Name||'',st.tc2Name||'','Toán học + Ngữ văn bắt buộc, điền 2 môn tự chọn của riêng em']));
+ const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='mau-dieu-tra-mon-thi-'+(role==='admin'?'12a1-12a11':myClass.toLowerCase())+'.csv';a.click()}
 function toggleElective(id,mon,box){const s=DB.students.find(x=>x.id===id);if(!s||!guardScore(s.cls)){box.checked=!box.checked;return}let e=electivesOf(s);
  if(box.checked){if(e.includes(mon))return;if(e.length>=2){box.checked=false;alert(s.name+' đã tick đủ 2 môn tự chọn ('+e.join(', ')+'). Bỏ tick 1 môn cũ trước rồi mới tick môn mới.');return}e.push(mon)}
  else e=e.filter(m=>m!==mon);
- s.tc1Name=e[0]||'';s.tc2Name=e[1]||'';save();renderAll();}
+ s.tc1Name=e[0]||'';s.tc2Name=e[1]||'';save();renderAll();tab('hocvien');
+ const _sm=document.getElementById('surveyMsg');
+ if(_sm)_sm.innerHTML='✅ Đã tick online cho <b>'+s.name+'</b> ('+s.cls+'): Toán học, Ngữ văn'+(e.length?', '+e.join(', '):'')+' — đang lưu Neon, dự báo nguy cơ/biện pháp đã cập nhật.';}
 function pickedTicks(clsName){return [...document.querySelectorAll('.'+clsName+':checked')].map(x=>x.value)}
 function applyExamStudent(id){const picked=pickedTicks('stuTick');
  if(picked.length!==2){alert('Tick đúng 2 môn tự chọn cho em này giúp em (đang tick '+picked.length+'). Toán và Ngữ văn đã bắt buộc sẵn.');return}
  const s=DB.students.find(x=>x.id===id);s.tc1Name=picked[0];s.tc2Name=picked[1];save();renderAll();showDetail(id);
  alert('Đã lưu 4 môn thi của '+s.name+': Toán học, Ngữ văn, '+picked.join(', '));}
 
-function txDisplay(s,m){const det=(s.detail||{})[m]||{};const tx=det.tx||[];const n=txCols(m);
+function txDisplay(s,m,src){const det=((src||s.detail)||{})[m]||{};const tx=det.tx||[];const n=txCols(m);
  const cells=Array.from({length:Math.max(n,tx.length)},(_,i)=>tx[i]==null?'—':fmt(tx[i],1));
  const have=tx.filter(v=>v!=null).length;
  return cells.join(' · ')+'<br><small>có '+have+'/'+n+' cột TX</small>';}
@@ -507,14 +721,14 @@ function renderStudents(){renderExamProgress();
  const fc=document.getElementById('fClass').value,fr=document.getElementById('fRisk').value,fn=document.getElementById('fName').value.toLowerCase();
  let rows=visible().filter(s=>(!fc||s.cls===fc)&&s.name.toLowerCase().includes(fn)).map(s=>({s,f:forecast(s)})).filter(x=>!fr||x.f.risk===fr);
  const ord={red:0,amber:1,green:2};rows.sort((a,b)=>ord[a.f.risk]-ord[b.f.risk]||(a.f.dxtn??99)-(b.f.dxtn??99));
- let h='<tr><th>Lớp</th><th>Họ và tên</th><th>ĐTB cả năm lớp 10</th><th>ĐTB cả năm lớp 11</th><th>ĐTB HK1 lớp 12 / ĐTB 12 dự kiến</th><th>ĐTB các năm</th><th>4 môn thi dự báo</th><th>TB thi</th><th>ĐXTN dự báo</th><th>TB thi tối thiểu cần</th><th>⭐ 4 môn thi của em<br><small>Toán + Văn bắt buộc; tick 2 môn tự chọn</small></th><th>Môn thi cần tập trung</th><th>Nguy cơ</th></tr>';
+ let h='<tr><th>Lớp</th><th>Họ và tên</th><th>ĐTB cả năm lớp 10</th><th>ĐTB cả năm lớp 11</th><th>ĐTB HK1 lớp 12</th><th>ĐTB HK2 tạm tính</th><th>ĐTB các năm</th><th>4 môn thi dự báo</th><th>TB thi</th><th>ĐXTN dự báo</th><th>TB thi tối thiểu cần</th><th>⭐ 4 môn thi của em<br><small>Toán + Văn bắt buộc; tick 2 môn tự chọn</small></th><th>Môn thi cần tập trung</th><th>Nguy cơ</th></tr>';
  rows.forEach(({s,f})=>{const w=weakSubject(s);
-  h+='<tr><td><b>'+s.cls+'</b><br><small>GVCN '+gvcnOf(s.cls)+'</small></td><td><a href="#" onclick="showDetail('+s.id+');return false"><b>'+s.name+'</b></a>'+(s.sample?' <small>(mẫu)</small>':'')+'</td><td>'+fmt(s.dtb10)+'</td><td>'+fmt(s.dtb11)+'</td><td>'+fmt(s.dtbHK1)+'</td><td>'+fmt(f.years)+'</td><td>'+f.ex.scores.map(v=>fmt(v,1)).join(' · ')+'<br><small>'+f.ex.source+'</small></td><td>'+fmt(f.tbThi)+'</td><td><b>'+fmt(f.dxtn)+'</b></td><td>'+fmt(f.tbMin)+'</td><td style="min-width:210px"><b>☑ Toán học · ☑ Ngữ văn</b> <small>(bắt buộc)</small><br>'+electiveOptions(s).map(m=>'<label style="display:inline-block;margin:2px 8px 2px 0"><input type="checkbox" '+(electivesOf(s).includes(m)?'checked ':'')+'onchange="toggleElective('+s.id+',\''+m+'\',this)"> '+m+'</label>').join('')+(f.missingChoice?'<br><b style="color:var(--red)">Chưa tick đủ 2 môn tự chọn ('+electivesOf(s).length+'/2)</b>':'<br><small>Đã đủ 4 môn thi của em này</small>')+'</td><td>'+(w?w.m+' ('+fmt(w.v,1)+')':'—')+'</td><td>'+badge(f.risk)+(f.missingChoice?'<br><small>chưa chọn đủ môn thi</small>':f.missing?'<br><small>thiếu dữ liệu</small>':'')+'</td></tr>'});
+  h+='<tr><td><b>'+s.cls+'</b><br><small>GVCN '+gvcnOf(s.cls)+'</small></td><td><a href="#" onclick="showDetail('+s.id+');return false"><b>'+s.name+'</b></a>'+(s.sample?' <small>(mẫu)</small>':'')+'</td><td>'+fmt(s.dtb10)+'</td><td>'+fmt(s.dtb11)+'</td><td>'+(s.dtbHK1!=null?fmt(s.dtbHK1):s.dtbHK1Prelim!=null?fmt(s.dtbHK1Prelim)+'<br><small>thi HK1 sơ bộ, '+f.ckCov+'/7 môn</small>':'—')+'</td><td>'+fmt(s.dtbHK2)+(s.dtbHK2!=null?'<br><small>'+hk2EnteredSubjects(s)+'/'+((s.subjects||[]).length||7)+' môn đã nhập</small>':'')+'</td><td>'+fmt(f.years)+'</td><td>'+f.ex.scores.map(v=>fmt(v,1)).join(' · ')+'<br><small>'+f.ex.source+'</small></td><td>'+fmt(f.tbThi)+'</td><td><b>'+(f.dxtn!=null?fmt(f.dxtn):f.prelim&&f.dxtnLow!=null?fmt(f.dxtnLow)+' – '+fmt(f.dxtnHigh)+'<br><small>sơ bộ</small>':'—')+'</b></td><td>'+fmt(f.tbMin)+'</td><td style="min-width:210px"><b>☑ Toán học · ☑ Ngữ văn</b> <small>(bắt buộc)</small><br>'+electiveOptions(s).map(m=>'<label style="display:inline-block;margin:2px 8px 2px 0"><input type="checkbox" '+(electivesOf(s).includes(m)?'checked ':'')+'onchange="toggleElective('+s.id+',\''+m+'\',this)"> '+m+'</label>').join('')+(f.missingChoice?'<br><b style="color:var(--red)">Chưa tick đủ 2 môn tự chọn ('+electivesOf(s).length+'/2)</b>':'<br><small>✅ GVCN đã xác nhận 4 môn thi</small>')+(s.surveyChoice&&s.surveyChoice.status==='pending'?'<br><b style="color:var(--amber)">⏳ Em đã tick online: '+s.surveyChoice.tc1+', '+s.surveyChoice.tc2+' — chờ GVCN xác nhận</b>':'')+'</td><td>'+(w?w.m+' ('+fmt(w.v,1)+')':'—')+'</td><td>'+badge(f.risk)+(f.prelim?'<br><small>đánh giá sơ bộ từ thi HK1</small>':f.missingChoice?'<br><small>chưa chọn đủ môn thi</small>':f.missing?'<br><small>thiếu dữ liệu</small>':'')+'</td></tr>'});
  document.getElementById('tblStudents').innerHTML=h||'<tr><td>Chưa có học viên phù hợp.</td></tr>';
 }
 
 function renderWeak(){
-  const vis=visible();let sum='<h3>Tổng hợp môn yếu <span class="scopeLbl"></span></h3><div class="scroll"><table><tr><th>Môn</th><th>ĐTB môn HK1 BQ</th><th>Điểm CK BQ</th><th>Số em yếu (&lt;5)</th><th>Số em cần tập trung (5–&lt;6,5)</th></tr>';
+  const vis=visible();let sum='<h3>Tổng hợp môn yếu <span class="scopeLbl"></span></h3><div class="scroll"><table><tr><th>Môn</th><th>Số cột TX</th><th>ĐTB môn HK1 BQ</th><th>Điểm CK BQ</th><th>Số em yếu (&lt;5)</th><th>Số em cần tập trung (5–&lt;6,5)</th></tr>';
   SUBJECTS.forEach(m=>{const vals=vis.map(s=>s.hk1[m]).filter(v=>v!=null);if(!vals.length)return;
     const cks=vis.map(s=>s.detail&&s.detail[m]?s.detail[m].ck:null).filter(v=>v!=null);
     sum+='<tr><td>'+m+'</td><td>'+txCols(m)+' cột</td><td>'+fmt(vals.reduce((a,b)=>a+b,0)/vals.length)+'</td><td>'+(cks.length?fmt(cks.reduce((a,b)=>a+b,0)/cks.length):'—')+'</td><td>'+vals.filter(v=>v<5).length+'</td><td>'+vals.filter(v=>v>=5&&v<6.5).length+'</td></tr>'});
@@ -538,12 +752,16 @@ function showDetail(id){const s=DB.students.find(x=>x.id===id);if(!s||!guardScor
   (s.subjects&&s.subjects.length?s.subjects:SUBJECTS).forEach(m=>{const det=(s.detail||{})[m]||{},d=diagnose(s,m);
     if(!d){h+='<tr'+(isExam(s,m)?' style="background:#fff8e1"':'')+'><td><b>'+(isExam(s,m)?'⭐ ':'')+m+'</b>'+(isExam(s,m)?'<br><small>môn thi TN</small>':'<br><small>ngoài môn thi — nhẹ</small>')+'</td><td>'+txDisplay(s,m)+'</td><td>—</td><td>—</td><td>—</td><td>Chờ nhập điểm HK1 lớp 12 (TX1–TX5/GK/CK)</td><td>Nhập file điểm HK1 ở tab Nhập Excel/CSV.</td></tr>';return}
     h+='<tr'+(isExam(s,m)?' style="background:#fff8e1"':'')+'><td><b>'+(isExam(s,m)?'⭐ ':'')+m+'</b>'+(isExam(s,m)?'<br><small>môn thi TN</small>':'<br><small>ngoài môn thi — nhẹ</small>')+'</td><td>'+txDisplay(s,m)+'</td><td>'+fmt(det.gk,1)+'</td><td>'+fmt(det.ck,1)+'</td><td><b>'+fmt(d.avg)+'</b> '+badge(d.level)+'</td><td>'+(d.notes.join('; ')||'Đạt, duy trì')+'</td><td>'+(d.level==='green'?'Duy trì, bài nâng cao vừa sức.':subjectMeasures(s,m,d).join('<br>'))+'</td></tr>'});
-  document.getElementById('studentDetail').innerHTML=h+'</table></div>';
+  h+='</table></div><h4>Điểm HK2 đầy đủ cột (TX1–TX5/GK/CK) — nhập ở tab Theo dõi HK2</h4><div class="scroll"><table><tr><th>Môn</th><th>TX1–TX5 HK2</th><th>GK HK2</th><th>CK HK2</th><th>ĐTB môn HK2</th><th>ĐTB môn HK1</th><th>Chênh lệch</th></tr>';
+  (s.subjects&&s.subjects.length?s.subjects:SUBJECTS).forEach(m=>{const det=(s.detail2||{})[m]||{},a=(s.hk2||{})[m],b=s.hk1[m];
+   h+='<tr'+(isExam(s,m)?' style="background:#fff8e1"':'')+'><td><b>'+(isExam(s,m)?'⭐ ':'')+m+'</b></td><td>'+txDisplay(s,m,s.detail2)+'</td><td>'+fmt(det.gk,1)+'</td><td>'+fmt(det.ck,1)+'</td><td><b>'+fmt(a)+'</b></td><td>'+fmt(b)+'</td><td>'+(a!=null&&b!=null?fmt(a-b):'—')+'</td></tr>'});
+  h+='</table></div><p><small>ĐTB HK2 tạm tính: <b>'+fmt(s.dtbHK2)+'</b> ('+hk2EnteredSubjects(s)+'/'+((s.subjects||[]).length||7)+' môn đã nhập, '+hk2Cells(s)+' ô điểm). '+(hk2Usable(s)&&hk2EnteredSubjects(s)?'Đã đủ môn nên ĐTB lớp 12 = (HK1 + 2×HK2) ÷ 3.':'Chưa đủ mọi môn nên ĐTB lớp 12 dự kiến vẫn tạm lấy HK1.')+'</small></p>';
+  document.getElementById('studentDetail').innerHTML=h;
   document.getElementById('studentDetail').scrollIntoView({behavior:'smooth'});}
 function renderMeasures(){
  const rows=visible().map(s=>({s,f:forecast(s)})).filter(x=>x.f.risk!=='green');
- document.getElementById('measures').innerHTML=rows.length?(rows.length>100?'<p><small>Hiện 100/'+rows.length+' em đầu (đỏ trước). Khi chưa nhập điểm HK1, mọi em đều vàng thiếu dữ liệu — nhập điểm HK1 xong danh sách này mới có ý nghĩa.</small></p>':'')+rows.slice(0,100).map(({s,f})=>'<div class="card" style="margin:10px 0"><b>'+s.cls+' — '+s.name+'</b> <small>(GVCN '+gvcnOf(s.cls)+')</small> '+badge(f.risk)+
-  (f.is12?' <small>ĐXTN dự báo '+fmt(f.dxtn)+' · TB thi tối thiểu '+fmt(f.tbMin)+'</small>':' <small>ĐTB HK1 '+fmt(s.dtbHK1)+'</small>')+
+ document.getElementById('measures').innerHTML=rows.length?(rows.length>100?'<p><small>Hiện 100/'+rows.length+' em đầu (đỏ trước). Lớp 12A3 đã có đánh giá sơ bộ từ điểm thi HK1; các lớp khác còn trống nên vàng thiếu dữ liệu.</small></p>':'')+rows.slice(0,100).map(({s,f})=>'<div class="card" style="margin:10px 0"><b>'+s.cls+' — '+s.name+'</b> <small>(GVCN '+gvcnOf(s.cls)+')</small> '+badge(f.risk)+
+  (f.is12?' <small>'+(f.prelim?'ĐXTN sơ bộ '+(f.dxtnLow!=null?fmt(f.dxtnLow)+' – '+fmt(f.dxtnHigh):'—')+' (thi HK1 '+f.ckCov+'/7 môn, chưa TX/GK)':'ĐXTN dự báo '+fmt(f.dxtn))+' · TB thi tối thiểu '+fmt(f.tbMin)+'</small>':' <small>ĐTB HK1 '+fmt(s.dtbHK1)+'</small>')+
   '<ul>'+measuresFor(s,f).map(m=>'<li>'+m+'</li>').join('')+'</ul></div>').join('')
   :'<p>Không có học viên đỏ/vàng trong phạm vi đang xem. Duy trì và khen thưởng tiến bộ.</p>';
 }
@@ -559,37 +777,100 @@ function renderVerify(){
 }
 function studentOptions(sel,onlyClass){const list=onlyClass?DB.students.filter(s=>s.cls===onlyClass):visible();
  document.getElementById(sel).innerHTML=list.map(s=>'<option value="'+s.id+'">'+s.cls+' (GVCN '+gvcnOf(s.cls)+') — '+s.name+'</option>').join('')}
-function renderHK2(){
- studentOptions('tStudent');studentOptions('bStudent',myClass);
- document.getElementById('tSubject').innerHTML='<option value=""></option>'+SUBJECTS.concat(['Tự chọn 1','Tự chọn 2']).map(m=>'<option>'+m+'</option>').join('');
- const today=new Date().toISOString().slice(0,10);
- ['tDate','bDate'].forEach(id=>{if(!document.getElementById(id).value)document.getElementById(id).value=today});
- const visIds=new Set(visible().map(s=>s.id));
- const tr=DB.tracks.filter(t=>visIds.has(t.sid)).slice().reverse();
- document.getElementById('tblTrack').innerHTML='<tr><th>Ngày</th><th>Lớp</th><th>Học viên</th><th>Loại</th><th>Môn</th><th>Giá trị</th><th>Ghi chú</th></tr>'+
-  tr.map(t=>'<tr><td>'+t.date+'</td><td>'+t.cls+'</td><td>'+t.name+'</td><td>'+t.type+'</td><td>'+(t.subject||'')+'</td><td>'+t.value+'</td><td>'+(t.note||'')+'</td></tr>').join('');
- const btr=DB.tracks.filter(t=>t.cls===myClass&&['Vắng không phép','Vắng có phép','Đi trễ','Vi phạm'].includes(t.type)).slice().reverse();
- document.getElementById('tblBCS').innerHTML='<tr><th>Ngày</th><th>Học viên</th><th>Loại</th><th>Số buổi/mức</th></tr>'+
-  btr.map(t=>'<tr><td>'+t.date+'</td><td>'+t.name+'</td><td>'+t.type+'</td><td>'+t.value+'</td></tr>').join('');
- // canh bao HK2
+function hk2ClassList(){return role==='admin'?classes():(myClass?[myClass]:[])}
+function hk2SubjectsFor(cls){return CLASS_SUBJECTS[cls]||SUBJECTS}
+function hk2AlertsHTML(){
  const alerts=[];
  visible().forEach(s=>{const mine=DB.tracks.filter(t=>t.sid===s.id);
   const abs=mine.filter(t=>t.type==='Vắng không phép').reduce((a,t)=>a+(num(t.value)||0),0);
   const vio=mine.filter(t=>t.type==='Vi phạm').length;
   if(abs>=3)alerts.push(s.cls+' — '+s.name+': vắng không phép '+abs+' buổi → GVCN liên hệ gia đình ngay.');
   if(vio>=2)alerts.push(s.cls+' — '+s.name+': vi phạm '+vio+' lần → gặp riêng, phối hợp gia đình.');
-  mine.filter(t=>['TX','Giữa kì 2'].includes(t.type)&&s.hk1[t.subject]!=null&&num(t.value)!=null&&num(t.value)<=s.hk1[t.subject]-1)
-    .forEach(t=>alerts.push((isExam(s,t.subject)?'⭐ [Môn thi] ':'[Ngoài môn thi — nhẹ] ')+s.cls+' — '+s.name+': '+t.type+' '+t.subject+' '+t.value+' giảm ≥1,00 so HK1 ('+fmt(s.hk1[t.subject],1)+')'+(isExam(s,t.subject)?' → phụ đạo/bạn kèm môn thi này ngay.':' → nhắc giữ ĐTB.')));});
- document.getElementById('hk2Alerts').innerHTML=alerts.length?'<ul>'+alerts.map(a=>'<li>⚠️ '+a+'</li>').join('')+'</ul>':'<p>Chưa có cảnh báo HK2 trong phạm vi đang xem.</p>';
+  (s.subjects||SUBJECTS).forEach(m=>{const a=(s.hk2||{})[m],b=s.hk1[m],d=(s.detail2||{})[m]||{};
+   if(a==null)return;const exam=isExam(s,m),tag=exam?'⭐ [Môn thi] ':'[Ngoài môn thi — nhẹ] ';
+   if(d.ck!=null&&d.ck<=1)alerts.push(tag+s.cls+' — '+s.name+': CK HK2 '+m+' '+fmt(d.ck,1)+' ≤ 1,00'+(exam?' → báo động môn liệt, phụ đạo ngay.':' → cần nâng để giữ ĐTB.'));
+   else if(exam&&a<5)alerts.push(tag+s.cls+' — '+s.name+': ĐTB môn HK2 '+m+' '+fmt(a)+' đang yếu (<5,00) → phụ đạo/bạn kèm, luyện dạng cơ bản.');
+   if(b!=null&&a<=b-1)alerts.push(tag+s.cls+' — '+s.name+': ĐTB môn HK2 '+m+' '+fmt(a)+' giảm ≥1,00 so HK1 ('+fmt(b)+')'+(exam?' → kiểm tra nguyên nhân, phụ đạo môn thi này.':' → nhắc giữ ĐTB.'));});});
+ return alerts.length?'<ul>'+alerts.map(a=>'<li>⚠️ '+a+'</li>').join('')+'</ul>':'<p>Chưa có cảnh báo HK2 trong phạm vi đang xem. Nhập TX1–TX5/GK/CK ở bảng trên, app sẽ cảnh báo khi môn thi yếu hoặc giảm so HK1.</p>';}
+function hk2SummaryHTML(){
+ const rows=DB.students.filter(x=>x.cls===hk2Class),m=hk2Subject;
+ const vals=rows.map(x=>(x.hk2||{})[m]).filter(v=>v!=null);
+ const cells=rows.reduce((a,x)=>{const d=(x.detail2||{})[m]||{};return a+(d.tx||[]).filter(v=>v!=null).length+(d.gk!=null?1:0)+(d.ck!=null?1:0)},0);
+ const dtb2=rows.map(x=>x.dtbHK2).filter(v=>v!=null);
+ return '<div class="formula"><b>'+classLabel(hk2Class)+' · Môn '+m+':</b> đã nhập '+cells+'/'+(rows.length*7)+' ô điểm (TX1–TX5/GK/CK) · '+
+  vals.length+'/'+rows.length+' em có ĐTB môn HK2 · ĐTB môn HK2 bình quân: <b>'+(vals.length?fmt(vals.reduce((a,b)=>a+b,0)/vals.length):'—')+'</b> · '+
+  'số em yếu môn này (&lt;5,00): <b>'+vals.filter(v=>v<5).length+'</b> · ĐTB HK2 tạm tính bình quân cả lớp: <b>'+(dtb2.length?fmt(dtb2.reduce((a,b)=>a+b,0)/dtb2.length):'—')+'</b></div>';}
+function renderHK2Grid(){
+ const grid=document.getElementById('tblHK2Grid');if(!grid)return;
+ const rows=DB.students.filter(x=>x.cls===hk2Class),m=hk2Subject;
+ let h='<tr><th>STT</th><th>Họ và tên</th><th>TX1</th><th>TX2</th><th>TX3</th><th>TX4</th><th>TX5</th><th>GK</th><th>CK</th><th>ĐTB môn HK2</th><th>ĐTB môn HK1</th><th>Chênh lệch</th><th>ĐTB HK2 tạm tính</th></tr>';
+ rows.forEach((st,i)=>{const d=detail2Of(st,m),a=(st.hk2||{})[m],b=st.hk1[m];
+  const inp=(field,v)=>'<td><input class="scoreInput" inputmode="decimal" value="'+(v!=null?String(v).replace('.',','):'')+'" onchange="setHK2Cell('+st.id+',\''+field+'\',this)" aria-label="'+field+' '+st.name+'"></td>';
+  h+='<tr><td>'+(i+1)+'</td><td class="name"><b>'+st.name+'</b>'+(isExam(st,m)?' <small>⭐ môn thi</small>':'')+'</td>'+
+   d.tx.map((v,k)=>inp('tx'+k,v)).join('')+inp('gk',d.gk)+inp('ck',d.ck)+
+   '<td id="hk2avg-'+st.id+'"><b>'+fmt(a)+'</b></td><td>'+fmt(b)+'</td>'+
+   '<td id="hk2diff-'+st.id+'">'+(a!=null&&b!=null?fmt(a-b):'—')+'</td>'+
+   '<td id="hk2dtb-'+st.id+'">'+fmt(st.dtbHK2)+'<br><small>'+hk2EnteredSubjects(st)+'/'+((st.subjects||[]).length||7)+' môn</small></td></tr>'});
+ grid.innerHTML=h;
+ const sum=document.getElementById('hk2Summary');if(sum)sum.innerHTML=hk2SummaryHTML();}
+function setHK2Cell(id,field,input){
+ const st=DB.students.find(x=>x.id===id);if(!st||!guardScore(st.cls)){renderHK2Grid();return}
+ const raw=input.value.trim(),v=raw===''?null:num(raw);
+ if(raw!==''&&(v==null||v<0||v>10)){alert('Điểm phải từ 0 đến 10 (VD 6,5). Ô này chưa lưu.');renderHK2Grid();return}
+ const d=detail2Of(st,hk2Subject);
+ if(field.startsWith('tx'))d.tx[Number(field.slice(2))]=v;else d[field]=v;
+ recomputeHK2(st);save();
+ const a=(st.hk2||{})[hk2Subject],b=st.hk1[hk2Subject];
+ const e1=document.getElementById('hk2avg-'+id),e2=document.getElementById('hk2diff-'+id),e3=document.getElementById('hk2dtb-'+id);
+ if(e1)e1.innerHTML='<b>'+fmt(a)+'</b>';
+ if(e2)e2.textContent=(a!=null&&b!=null)?fmt(a-b):'—';
+ if(e3)e3.innerHTML=fmt(st.dtbHK2)+'<br><small>'+hk2EnteredSubjects(st)+'/'+((st.subjects||[]).length||7)+' môn</small>';
+ const sum=document.getElementById('hk2Summary');if(sum)sum.innerHTML=hk2SummaryHTML();
+ const al=document.getElementById('hk2Alerts');if(al)al.innerHTML=hk2AlertsHTML();
+ const msg=document.getElementById('hk2GridMsg');if(msg)msg.textContent='✅ Đã ghi '+st.name+' · '+hk2Subject+' · ĐTB môn HK2 '+fmt(a)+' (đang lưu Neon…)';
+ renderStudents();renderMeasures();}
+function saveHK2Grid(){if(!guardScore(hk2Class))return;save();renderAll();tab('hk2');
+ document.getElementById('hk2GridMsg').textContent='✅ Đã lưu bảng điểm HK2 '+classLabel(hk2Class)+' · '+hk2Subject+' lên Neon.'}
+function hk2ClassChanged(){hk2Class=document.getElementById('hk2Class').value;
+ const subs=hk2SubjectsFor(hk2Class);if(!subs.includes(hk2Subject))hk2Subject=subs[0];
+ renderHK2();}
+function hk2SubjectChanged(){hk2Subject=document.getElementById('hk2Subject').value;renderHK2Grid();
+ const msg=document.getElementById('hk2GridMsg');if(msg)msg.textContent='Đang nhập môn '+hk2Subject+' — '+classLabel(hk2Class)+'.'}
+function renderHK2(){
+ const clsList=hk2ClassList();
+ if(!clsList.includes(hk2Class))hk2Class=clsList[0]||'';
+ const subs=hk2SubjectsFor(hk2Class);
+ if(!subs.includes(hk2Subject))hk2Subject=subs[0]||'Toán học';
+ const cEl=document.getElementById('hk2Class'),sEl=document.getElementById('hk2Subject');
+ if(cEl)cEl.innerHTML=clsList.map(c=>'<option value="'+c+'"'+(c===hk2Class?' selected':'')+'>'+classLabel(c)+'</option>').join('');
+ if(sEl)sEl.innerHTML=subs.map(m=>'<option'+(m===hk2Subject?' selected':'')+'>'+m+'</option>').join('');
+ studentOptions('tStudent');studentOptions('bStudent',myClass);
+ document.getElementById('tSubject').innerHTML='<option value=""></option>'+SUBJECTS.concat(['Tự chọn 1','Tự chọn 2']).map(m=>'<option>'+m+'</option>').join('');
+ const today=new Date().toISOString().slice(0,10);
+ ['tDate','bDate'].forEach(id=>{const e=document.getElementById(id);if(e&&!e.value)e.value=today});
+ renderHK2Grid();
+ const visIds=new Set(visible().map(s=>s.id));
+ const tr=DB.tracks.filter(t=>visIds.has(t.sid)).slice().reverse();
+ document.getElementById('tblTrack').innerHTML='<tr><th>Ngày</th><th>Lớp</th><th>Học viên</th><th>Loại</th><th>Môn</th><th>Giá trị</th><th>Ghi chú</th></tr>'+
+  (tr.length?tr.map(t=>'<tr><td>'+(t.date||'')+'</td><td>'+t.cls+'</td><td>'+t.name+'</td><td>'+t.type+'</td><td>'+(t.subject||'')+'</td><td>'+t.value+'</td><td>'+(t.note||'')+'</td></tr>').join('')
+   :'<tr><td colspan="7">Chưa có thi thử/chuyên cần/vi phạm. Điểm TX1–TX5/GK/CK nhập ở bảng điểm HK2 phía trên.</td></tr>');
+ const btr=DB.tracks.filter(t=>t.cls===myClass&&['Vắng không phép','Vắng có phép','Đi trễ','Vi phạm'].includes(t.type)).slice().reverse();
+ document.getElementById('tblBCS').innerHTML='<tr><th>Ngày</th><th>Học viên</th><th>Loại</th><th>Số buổi/mức</th></tr>'+
+  btr.map(t=>'<tr><td>'+t.date+'</td><td>'+t.name+'</td><td>'+t.type+'</td><td>'+t.value+'</td></tr>').join('');
+ document.getElementById('hk2Alerts').innerHTML=hk2AlertsHTML();
 }
 function addTrack(){const s=DB.students.find(x=>x.id==document.getElementById('tStudent').value);if(!s||!guardScore(s.cls))return;
+ const _type=document.getElementById('tType').value,_val=document.getElementById('tValue').value.trim();
+ if(_type==='Thi thử'&&(!document.getElementById('tSubject').value||num(_val)==null||num(_val)<0||num(_val)>10))
+  return alert('Thi thử: chọn môn (Toán/Ngữ văn/Tự chọn 1/Tự chọn 2) và nhập điểm 0–10. Điểm TX/GK/CK nhập ở bảng điểm HK2 phía trên.');
+ if(_type!=='Thi thử'&&num(_val)==null)return alert('Nhập số buổi/mức (VD 1).');
  DB.tracks.push({sid:s.id,cls:s.cls,name:s.name,type:document.getElementById('tType').value,subject:document.getElementById('tSubject').value,
   value:document.getElementById('tValue').value,date:document.getElementById('tDate').value,note:document.getElementById('tNote').value});
  save();renderAll();alert('Đã lưu theo dõi HK2 cho '+s.name)}
 function addBCS(){const s=DB.students.find(x=>x.id==document.getElementById('bStudent').value);if(!s||s.cls!==myClass)return alert('Ban cán sự chỉ ghi lớp mình.');
  DB.tracks.push({sid:s.id,cls:s.cls,name:s.name,type:document.getElementById('bType').value,subject:'',value:document.getElementById('bValue').value,date:document.getElementById('bDate').value,note:'Ban cán sự ghi'});
  save();renderAll();alert('Đã lưu. Cảm ơn em.')}
-async function readRows(file){
+async function readRows(file,allSheets){
  if(/\.csv$/i.test(file.name)){const text=await file.text();
   const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());
   const delim=lines[0].includes(';')?';':',';
@@ -599,9 +880,21 @@ async function readRows(file){
    out.push(cur.trim());return out};
   const head=split(lines[0]);return lines.slice(1).map(l=>{const c=split(l),o={};head.forEach((h,i)=>o[h]=c[i]??'');return o});}
  if(typeof XLSX==='undefined')throw new Error('Chưa tải được thư viện đọc Excel (cần mạng lần đầu). Thầy lưu file dạng CSV rồi nhập lại giúp em.');
- const wb=XLSX.read(await file.arrayBuffer());return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+ const wb=XLSX.read(await file.arrayBuffer());const names=allSheets?wb.SheetNames:[wb.SheetNames[0]];
+ return names.flatMap(n=>{const arr=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});
+  // tim dong tieu de that (file dieu tra co tieu de o dong 4, tren la ten truong/lop)
+  let hi=arr.findIndex(row=>{const cells=row.map(c=>String(c).trim().toLowerCase().replace(/\s+/g,' '));
+   return cells.includes('lớp')&&(cells.some(c=>c.startsWith('họ và tên')||c.startsWith('họ tên'))||cells.includes('môn')||cells.includes('tx1'))});
+  if(hi<0){if(allSheets)return[];hi=0}
+  let head=arr[hi].map(c=>String(c).trim()),start=hi+1;
+  // Bang diem hoc ky: dong duoi la ten mon duoi o "Diem thi hoc ky" -> cot "Mon CK"
+  const next=arr[hi+1]||[],known=['Toán học','Vật lí','Hóa học','Sinh học','Tin học','Ngữ văn','Lịch sử','Địa lí','Công nghệ','Giáo dục kinh tế và pháp luật'];
+  if(head.some(h=>/điểm thi học k/i.test(h))&&next.some(c=>known.includes(String(c).trim()))){
+    head=head.map((h,i)=>known.includes(String(next[i]??'').trim())?String(next[i]).trim()+' CK':h);start=hi+2}
+  return arr.slice(start).filter(row=>row.some(c=>String(c).trim()!==''))
+   .map(row=>{const o={};head.forEach((h,i)=>{if(h)o[h]=row[i]??''});return o})});
 }
-const pick=(r,names)=>{for(const n of names){for(const k of Object.keys(r))if(k.trim().toLowerCase()===n.toLowerCase())return r[k]}return ''};
+const pick=(r,names)=>{for(const n of names){for(const k of Object.keys(r))if(k.trim().toLowerCase().replace(/\s+/g,' ')===n.toLowerCase())return r[k]}return ''};
 function detailFromRow(r,m){
  const tx=[1,2,3,4,5].map(i=>num(pick(r,[m+' TX'+i])));
  const d={tx,gk:num(pick(r,[m+' GK',m+' ĐĐGgk'])),ck:num(pick(r,[m+' CK',m+' ĐĐGck',m+' thi HK1']))};
@@ -611,10 +904,12 @@ function rowToStudent(r){
    if(d){detail[m]=d;const a=subjectAvg(d);if(a!=null)hk1[m]=a}
    else{const v=num(pick(r,[m+' HK1',m]));if(v!=null)hk1[m]=v}});
  const vals=Object.values(hk1);
- return{cls:String(pick(r,['Lớp','Lop'])).trim(),name:String(pick(r,['Họ và tên','Họ tên','Ho va ten'])).trim(),
+ return{cls:String(pick(r,['Lớp','Lop'])).trim(),name:String(pick(r,['Họ và tên','Họ và tên học viên','Họ tên học sinh','Họ tên','Ho va ten'])).trim(),
   dtb10:num(pick(r,['ĐTB cả năm lớp 10','ĐTB lớp 10','ĐTB 10'])),dtb11:num(pick(r,['ĐTB cả năm lớp 11','ĐTB lớp 11','ĐTB 11'])),
-  dtbHK1:num(pick(r,['ĐTB HK1','ĐTB học kì 1']))??(vals.length?+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2):null),
-  dtbHK2:num(pick(r,['ĐTB HK2'])),hk1,detail,tc1Name:String(pick(r,['Môn tự chọn 1'])||'').trim(),
+  dtbHK1:(()=>{const given=num(pick(r,['ĐTB HK1','ĐTB học kì 1']));if(given!=null)return given;
+    const ds=Object.values(detail);const ckOnly=ds.length&&ds.every(d=>!d.tx.some(v=>v!=null)&&d.gk==null&&d.ck!=null);
+    return ckOnly?null:(vals.length?+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2):null)})(),
+  dtbHK2:num(pick(r,['ĐTB HK2'])),hk1,hk2:{},detail,detail2:{},tc1Name:String(pick(r,['Môn tự chọn 1'])||'').trim(),
   tc2Name:String(pick(r,['Môn tự chọn 2'])||'').trim(),
   kk:num(pick(r,['Điểm khuyến khích','Khuyến khích']))||0,ut:num(pick(r,['Điểm ưu tiên','Ưu tiên']))||0,sample:false};
 }
@@ -625,7 +920,7 @@ async function previewImport(){if(!guardScore())return;const f=document.getEleme
   if(isLong){const map={};
    rows.forEach(r=>{const cls=String(pick(r,['Lớp'])).trim(),name=String(pick(r,['Họ và tên','Họ tên'])).trim(),mon=String(pick(r,['Môn'])).trim();
     if(!cls||!name||!mon)return;const key=cls+'|'+name.toLowerCase();
-    if(!map[key])map[key]={cls,name,dtb10:null,dtb11:null,dtbHK1:null,dtbHK2:null,hk1:{},detail:{},tc1Name:'',tc2Name:'',kk:0,ut:0,sample:false};
+    if(!map[key])map[key]={cls,name,dtb10:null,dtb11:null,dtbHK1:null,dtbHK2:null,hk1:{},hk2:{},detail:{},detail2:{},tc1Name:'',tc2Name:'',kk:0,ut:0,sample:false};
     const s=map[key];
     const d10=num(pick(r,['ĐTB cả năm lớp 10','ĐTB lớp 10','ĐTB 10'])),d11=num(pick(r,['ĐTB cả năm lớp 11','ĐTB lớp 11','ĐTB 11']));
     if(d10!=null)s.dtb10=d10; if(d11!=null)s.dtb11=d11;
@@ -648,11 +943,18 @@ async function previewImport(){if(!guardScore())return;const f=document.getEleme
   document.getElementById('btnSaveImport').disabled=!pendingImport.length;
  }catch(e){alert(e.message)}}
 function saveImport(){if(!guardScore())return;pendingImport=pendingImport.filter(x=>canAccessClass(x.cls));let added=0,updated=0;
- pendingImport.forEach(ns=>{const old=DB.students.find(s=>s.cls===ns.cls&&s.name.toLowerCase()===ns.name.toLowerCase());
+ const seenCount={};
+ pendingImport.forEach(ns=>{const key=ns.cls+'|'+ns.name.toLowerCase();const occ=seenCount[key]=(seenCount[key]||0)+1;
+  const matches=DB.students.filter(s=>s.cls===ns.cls&&s.name.toLowerCase()===ns.name.toLowerCase());
+  const old=matches[Math.min(occ-1,matches.length-1)]&&occ<=matches.length?matches[occ-1]:null;
   if(old){ // giu danh sach chuan + DTB 10/11 + mon lop + 4 mon thi da tick; chi cap nhat diem HK1 (va DTB 10/11 neu file co)
     if(ns.dtb10!=null)old.dtb10=ns.dtb10; if(ns.dtb11!=null)old.dtb11=ns.dtb11;
-    old.detail=Object.assign({},old.detail,ns.detail); old.hk1=Object.assign({},old.hk1,ns.hk1);
-    const vals=Object.values(old.hk1); old.dtbHK1=ns.dtbHK1!=null&&!vals.length?ns.dtbHK1:(vals.length?+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2):old.dtbHK1);
+    Object.entries(ns.detail||{}).forEach(([m,d])=>{const cur=old.detail[m]||{tx:[null,null,null,null,null],gk:null,ck:null};
+      (d.tx||[]).forEach((v,i)=>{if(v!=null)cur.tx[i]=v});if(d.gk!=null)cur.gk=d.gk;if(d.ck!=null)cur.ck=d.ck;old.detail[m]=cur});
+    old.hk1=Object.assign({},old.hk1,ns.hk1);recomputeHK1(old);
+    const vals=Object.values(old.hk1);
+    const hasTxGk=Object.values(old.detail||{}).some(d=>(d.tx||[]).some(v=>v!=null)||d.gk!=null);
+    old.dtbHK1=ns.dtbHK1!=null?ns.dtbHK1:(hasTxGk&&vals.length?+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2):old.dtbHK1);
     if(ns.dtbHK2!=null)old.dtbHK2=ns.dtbHK2; if(ns.kk)old.kk=ns.kk; if(ns.ut)old.ut=ns.ut;
     if(ns.tc1Name&&ns.tc2Name&&ns.tc1Name!==ns.tc2Name&&!['Toán học','Ngữ văn'].includes(ns.tc1Name)&&!['Toán học','Ngữ văn'].includes(ns.tc2Name)){old.tc1Name=ns.tc1Name;old.tc2Name=ns.tc2Name}
     updated++}else{ns.id=Math.max(0,...DB.students.map(s=>s.id))+1;DB.students.push(ns);added++}});
@@ -660,36 +962,69 @@ function saveImport(){if(!guardScore())return;pendingImport=pendingImport.filter
 function quickAdd(){if(!guardScore(document.getElementById('qClass').value.trim()))return;const ns={cls:document.getElementById('qClass').value.trim(),name:document.getElementById('qName').value.trim(),
  dtb10:num(document.getElementById('q10').value),dtb11:num(document.getElementById('q11').value),dtbHK1:num(document.getElementById('qHK1').value),
  dtbHK2:null,hk1:{'Toán học':num(document.getElementById('qToan').value),'Ngữ văn':num(document.getElementById('qVan').value)},
- detail:{},tc1Name:'',tc2Name:'',kk:0,ut:0,sample:false};
+ detail:{},detail2:{},hk2:{},tc1Name:'',tc2Name:'',kk:0,ut:0,sample:false};
  if(!ns.cls||!ns.name){alert('Thầy nhập Lớp và Họ tên giúp em.');return}
  Object.keys(ns.hk1).forEach(k=>{if(ns.hk1[k]==null)delete ns.hk1[k]});
  const old=DB.students.find(s=>s.cls===ns.cls&&s.name.toLowerCase()===ns.name.toLowerCase());
- if(old){ns.tc1Name=old.tc1Name;ns.tc2Name=old.tc2Name;Object.assign(old,ns)}else{ns.id=Math.max(0,...DB.students.map(s=>s.id))+1;DB.students.push(ns)}
+ if(old){ns.tc1Name=old.tc1Name;ns.tc2Name=old.tc2Name;ns.detail=old.detail;ns.detail2=old.detail2;ns.hk2=old.hk2;if(ns.dtbHK2==null)ns.dtbHK2=old.dtbHK2;Object.assign(old,ns)}else{ns.id=Math.max(0,...DB.students.map(s=>s.id))+1;DB.students.push(ns)}
  save();renderAll();alert('Đã lưu '+ns.name+' ('+ns.cls+').')}
 function hk2Date(v){if(typeof v==='number'&&v>20000)return new Date(Date.UTC(1899,11,30)+Math.round(v)*86400000).toISOString().slice(0,10);
  const s=String(v??'').trim(),m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
  if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return s.slice(0,10)}
+function mergeHK2Detail(st,mon,d){
+ if(!st.subjects||!st.subjects.includes(mon))return 0;
+ const cur=detail2Of(st,mon);let changed=0;
+ (d.tx||[]).forEach((v,i)=>{if(v!=null&&v>=0&&v<=10&&cur.tx[i]!==v){cur.tx[i]=v;changed++}});
+ if(d.gk!=null&&d.gk>=0&&d.gk<=10&&cur.gk!==d.gk){cur.gk=d.gk;changed++}
+ if(d.ck!=null&&d.ck>=0&&d.ck<=10&&cur.ck!==d.ck){cur.ck=d.ck;changed++}
+ if(changed)recomputeHK2(st);return changed;}
 async function importHK2(){if(!guardScore())return;const f=document.getElementById('fileHK2').files[0];if(!f){alert('Thầy chọn file HK2 trước giúp em.');return}
- try{const rows=await readRows(f);let ok=0,blank=0,dup=0,miss=[];
+ try{const rows=await readRows(f,true);
+  let scoreRows=0,cells=0,trackOk=0,blank=0,dup=0,converted=0,miss=[];
   const seen=new Set(DB.tracks.map(t=>[t.sid,t.type,t.subject||'',String(t.value??''),t.date||'',t.note||''].join('|')));
-  rows.forEach(r=>{const cls=String(pick(r,['Lớp'])).trim(),name=String(pick(r,['Họ và tên','Họ tên'])).trim();
-   const type=String(pick(r,['Loại'])).trim(),subject=String(pick(r,['Môn'])).trim();
+  const findStu=(cls,name)=>DB.students.find(x=>x.cls===cls&&x.name.toLowerCase()===name.toLowerCase()&&canAccessClass(x.cls));
+  rows.forEach(r=>{
+   const keys=Object.keys(r).map(k=>k.trim().toLowerCase());
+   const cls=String(pick(r,['Lớp','Lop'])).trim(),name=String(pick(r,['Họ và tên','Họ và tên học viên','Họ tên học sinh','Họ tên','Ho va ten'])).trim();
+   if(!cls&&!name)return; // bo qua sheet Huong dan
+   const mon=String(pick(r,['Môn'])).trim();
+   const hasCols=['tx1','tx2','tx3','tx4','tx5','gk','ck'].some(k=>keys.includes(k));
+   const wide=SUBJECTS.some(m=>keys.includes((m+' tx1').toLowerCase())||keys.includes((m+' gk').toLowerCase())||keys.includes((m+' ck').toLowerCase()));
+   if(hasCols&&mon){ // moi dong mot hoc vien - mot mon, du cot TX1-TX5/GK/CK
+    const d={tx:[1,2,3,4,5].map(i=>num(pick(r,['TX'+i]))),gk:num(pick(r,['GK','ĐĐGgk'])),ck:num(pick(r,['CK','ĐĐGck','Thi HK2']))};
+    if(d.tx.every(v=>v==null)&&d.gk==null&&d.ck==null){blank++;return}
+    const st=findStu(cls,name);if(!st){miss.push(cls+' '+name);return}
+    const c=mergeHK2Detail(st,mon,d);if(!c&&!(st.subjects||[]).includes(mon)){miss.push(cls+' '+name+' ('+mon+' không thuộc lớp)');return}
+    scoreRows++;cells+=c;return}
+   if(wide){ // moi dong mot hoc vien, cot "Toan hoc TX1"...
+    const st=findStu(cls,name);let any=false;
+    SUBJECTS.forEach(m=>{const d=detailFromRow(r,m);if(d){any=true;if(st)cells+=mergeHK2Detail(st,m,d)}});
+    if(!any){blank++;return} if(!st){miss.push(cls+' '+name);return} scoreRows++;return}
+   // file cu: Lop/Ho ten/Loai/Mon/Diem/Ngay/Ghi chu
+   const type=String(pick(r,['Loại'])).trim(),subject=mon;
    const rawVal=pick(r,['Điểm/Giá trị','Điểm','Giá trị']),value=String(rawVal??'').trim();
    const date=hk2Date(pick(r,['Ngày'])),note=String(pick(r,['Ghi chú'])??'').trim();
    if(!type&&!value){blank++;return}
-   const s=DB.students.find(x=>x.cls===cls&&x.name.toLowerCase()===name.toLowerCase()&&canAccessClass(x.cls));
-   if(!s){miss.push(cls+' '+name);return}
-   const key=[s.id,type,subject,value,date,note].join('|');
+   const st=findStu(cls,name);if(!st){miss.push(cls+' '+name);return}
+   if((type==='TX'||type==='Giữa kì 2')&&subject&&num(value)!=null){ // dua diem le cu vao dung cot
+    const d=detail2Of(st,subject);
+    if(type==='Giữa kì 2'){if(d.gk!==num(value)){d.gk=num(value);cells++}}
+    else{const i=d.tx.findIndex(v=>v==null);if(i>=0){d.tx[i]=num(value);cells++}else{dup++;return}}
+    recomputeHK2(st);converted++;scoreRows++;return}
+   const key=[st.id,type,subject,value,date,note].join('|');
    if(seen.has(key)){dup++;return} seen.add(key);
-   DB.tracks.push({sid:s.id,cls:s.cls,name:s.name,type,subject,value,date,note});ok++});
-  save();renderAll();document.getElementById('hk2Msg').textContent='Đã nhập '+ok+' dòng'
-   +(blank?'; bỏ qua '+blank+' dòng chưa điền':'')+(dup?'; bỏ qua '+dup+' dòng trùng đã nhập trước đó':'')
-   +(miss.length?'; không khớp: '+miss.join('; '):'');
+   DB.tracks.push({sid:st.id,cls:st.cls,name:st.name,type,subject,value,date,note});trackOk++});
+  save();renderAll();tab('hk2');
+  document.getElementById('hk2Msg').textContent='Đã nhập điểm HK2: '+scoreRows+' dòng học viên–môn, '+cells+' ô TX/GK/CK cập nhật'
+   +(converted?'; '+converted+' dòng TX/Giữa kì 2 của file cũ đã đưa vào đúng cột':'')
+   +(trackOk?'; '+trackOk+' dòng thi thử/chuyên cần':'')
+   +(blank?'; bỏ qua '+blank+' dòng chưa điền':'')+(dup?'; bỏ qua '+dup+' dòng trùng':'')
+   +(miss.length?'; không khớp: '+[...new Set(miss)].slice(0,8).join('; '):'');
  }catch(e){alert(e.message)}}
-function exportCSV(){if(!guardScore())return;const rows=[['Lớp','Giáo viên chủ nhiệm','Họ và tên','ĐTB cả năm lớp 10','ĐTB cả năm lớp 11','ĐTB HK1 lớp 12','ĐTB các năm','TB thi dự báo','ĐXTN dự báo','TB thi tối thiểu','Nguy cơ','Môn cần tập trung']];
+function exportCSV(){if(!guardScore())return;const rows=[['Lớp','Giáo viên chủ nhiệm','Họ và tên','ĐTB cả năm lớp 10','ĐTB cả năm lớp 11','ĐTB HK1 lớp 12','ĐTB HK2 tạm tính','Số môn HK2 đã nhập','ĐTB các năm','TB thi dự báo','ĐXTN dự báo','TB thi tối thiểu','Môn tự chọn 1','Môn tự chọn 2','Điểm 4 môn thi dự báo (thi HK1/thi thử)','Nguy cơ','Môn cần tập trung','TB thi HK1 sơ bộ','ĐXTN sơ bộ thấp nhất','ĐXTN sơ bộ cao nhất']];
  visible().forEach(s=>{const f=forecast(s),w=weakSubject(s);
-  rows.push([s.cls,gvcnOf(s.cls),s.name,fmt(s.dtb10),fmt(s.dtb11),fmt(s.dtbHK1),fmt(f.years),fmt(f.tbThi),fmt(f.dxtn),fmt(f.tbMin),
-   f.risk==='red'?'Đỏ':f.risk==='amber'?'Vàng':'An toàn',w?w.m:''])});
+  rows.push([s.cls,gvcnOf(s.cls),s.name,fmt(s.dtb10),fmt(s.dtb11),fmt(s.dtbHK1),fmt(s.dtbHK2),hk2EnteredSubjects(s)+'/'+((s.subjects||[]).length||7),fmt(f.years),fmt(f.tbThi),fmt(f.dxtn),fmt(f.tbMin),s.tc1Name||'',s.tc2Name||'',f.ex.scores.map(v=>fmt(v,1)).join(' · ')+' ('+f.ex.source+')',
+   (f.risk==='red'?'Đỏ':f.risk==='amber'?'Vàng':'An toàn')+(f.prelim?' sơ bộ':''),w?w.m:'',fmt(s.dtbHK1Prelim),fmt(f.dxtnLow),fmt(f.dxtnHigh)] )});
  const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
  a.download='bao-cao-canh-bao-som-hk1.csv';a.click()}
@@ -701,6 +1036,14 @@ function downloadTemplate(){if(!guardScore())return;const rows=[['Lớp','Họ v
  const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
  a.download='mau-nhap-diem-hk1-'+(role==='admin'?'12a1-12a11':myClass.toLowerCase())+'.csv';a.click()}
+function downloadTemplateHK2(){if(!guardScore())return;
+ const rows=[['Lớp','Họ và tên','Môn','TX1','TX2','TX3','TX4','TX5','GK','CK','Ghi chú']];
+ visible().forEach(st=>{(st.subjects||[]).forEach(m=>{const d=(st.detail2&&st.detail2[m])||{tx:[],gk:null,ck:null};
+  rows.push([st.cls,st.name,m,...[0,1,2,3,4].map(k=>d.tx&&d.tx[k]!=null?String(d.tx[k]).replace('.',','):''),
+   d.gk!=null?String(d.gk).replace('.',','):'',d.ck!=null?String(d.ck).replace('.',','):'',''])})});
+ const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='mau-nhap-diem-hk2-'+(role==='admin'?'12a1-12a11':myClass.toLowerCase())+'.csv';a.click()}
 async function resetSample(){if(role!=='admin')return alert('Chỉ Ban giám đốc/Admin được khôi phục dữ liệu toàn trường.');if(confirm('Khôi phục danh sách chuẩn 408 em + ĐTB lớp 10/11 trên Neon? Điểm HK1/HK2 đã nhập sẽ mất.')){try{await apiPost('/api/state',{action:'reset'});await loadState(true)}catch(e){alert(e.message)}}}
 loadState();
 </script>

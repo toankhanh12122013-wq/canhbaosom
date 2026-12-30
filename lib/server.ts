@@ -2,6 +2,7 @@ import { neon } from "@neondatabase/serverless";
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { seedState } from "./seed";
+import { HK1_CK, HK1_CK_VERSION } from "./hk1ck";
 
 export type Role = "admin" | "gvcn" | "bcs";
 export type Session = { uid: number; username: string; name: string; role: Role; cls: string; av?: number; mustChange?: boolean };
@@ -43,6 +44,38 @@ export function ensureSchema() {
       if (!rows.length) {
         await sql`INSERT INTO cbs_state (id, data, version, updated_by)
           VALUES (1, ${JSON.stringify(seedState())}::jsonb, 1, 'seed-408')`;
+      }
+      // Tích hợp điểm thi HK1 (CK) CHỈ lớp 12A3 vào Neon đã chạy (30/12/2026):
+      // 12A11 chưa đúng nên bỏ, các lớp khác để trống. Chỉ điền ô CK còn trống,
+      // không ghi đè điểm GVCN đã nhập; chạy đúng một lần theo hk1CkVersion.
+      const cur = await sql`SELECT data, version FROM cbs_state WHERE id = 1`;
+      const data = cur[0]?.data as AnyState;
+      if (data && data.hk1CkVersion !== HK1_CK_VERSION && Array.isArray(data.students)) {
+        let filled = 0;
+        for (const st of data.students) {
+          const ckMap = HK1_CK[Number(st.id)];
+          if (!ckMap || st.cls !== "12A3") continue;
+          st.detail = st.detail || {}; st.hk1 = st.hk1 || {};
+          for (const [m, v] of Object.entries(ckMap)) {
+            if (!st.detail[m]) st.detail[m] = { tx: [null, null, null, null, null], gk: null, ck: null };
+            if (st.detail[m].ck == null) { st.detail[m].ck = v; filled++; }
+            const d = st.detail[m];
+            const tx = (d.tx || []).filter((x: AnyState) => x != null);
+            let sum = tx.reduce((a: number, b: number) => a + b, 0), w = tx.length;
+            if (d.gk != null) { sum += 2 * d.gk; w += 2; }
+            if (d.ck != null) { sum += 3 * d.ck; w += 3; }
+            if (w) st.hk1[m] = +(sum / w).toFixed(2);
+          }
+          const vals = Object.values(ckMap) as number[];
+          st.dtbHK1Prelim = +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
+          st.hk1CkCoverage = vals.length;
+        }
+        data.hk1CkVersion = HK1_CK_VERSION;
+        await sql`UPDATE cbs_state SET data = ${JSON.stringify(data)}::jsonb,
+          version = version + 1, updated_at = now(), updated_by = 'hk1-ck-12a3'
+          WHERE id = 1 AND version = ${Number(cur[0].version)}`;
+        await sql`INSERT INTO cbs_audit (by_user, action, detail)
+          VALUES ('hệ thống', 'Tích hợp điểm thi HK1 lớp 12A3', ${"Điền " + filled + " ô CK còn trống; lớp khác để trống"})`;
       }
     })().catch((e) => { schemaReady = null; throw e; });
   }
@@ -143,7 +176,8 @@ const ATT_TYPES = ["Vắng không phép", "Vắng có phép", "Đi trễ", "Vi p
 export function filterForRole(data: AnyState, s: Session): AnyState {
   const students = Array.isArray(data?.students) ? data.students : [];
   const tracks = Array.isArray(data?.tracks) ? data.tracks : [];
-  const base = { examChoiceV2: true, gvcnByClass: data?.gvcnByClass || {} };
+  const base = { examChoiceV2: true, hk1CkVersion: data?.hk1CkVersion || "", gvcnByClass: data?.gvcnByClass || {},
+    surveyPinClasses: Object.keys(data?.surveyPins || {}) }; // chi ten lop da dat PIN, khong gui ban bam
   if (s.role === "admin") return { ...base, students, tracks };
   if (s.role === "gvcn") {
     return { ...base,
@@ -165,7 +199,8 @@ export function mergeForRole(current: AnyState, incoming: AnyState, s: Session):
   const inTracks = Array.isArray(incoming?.tracks) ? incoming.tracks : [];
   if (s.role === "admin") {
     return { students: inStudents, tracks: inTracks, examChoiceV2: true,
-      gvcnByClass: incoming?.gvcnByClass || current?.gvcnByClass || {} };
+      hk1CkVersion: current?.hk1CkVersion || "",
+      gvcnByClass: incoming?.gvcnByClass || current?.gvcnByClass || {}, surveyPins: current?.surveyPins || {} };
   }
   if (s.role === "gvcn") {
     const mine = inStudents.filter((x: AnyState) => x.cls === s.cls);
@@ -173,11 +208,13 @@ export function mergeForRole(current: AnyState, incoming: AnyState, s: Session):
     return { students: [...others, ...mine],
       tracks: [...curTracks.filter((t: AnyState) => t.cls !== s.cls),
                ...inTracks.filter((t: AnyState) => t.cls === s.cls)],
-      examChoiceV2: true, gvcnByClass: current?.gvcnByClass || {} };
+      examChoiceV2: true, hk1CkVersion: current?.hk1CkVersion || "",
+      gvcnByClass: current?.gvcnByClass || {}, surveyPins: current?.surveyPins || {} };
   }
   // Ban cán sự: chỉ thay phần điểm danh/vi phạm lớp mình, giữ nguyên mọi điểm.
   const keepTracks = curTracks.filter((t: AnyState) => !(t.cls === s.cls && ATT_TYPES.includes(t.type)));
   const newAtt = inTracks.filter((t: AnyState) => t.cls === s.cls && ATT_TYPES.includes(t.type));
   return { students: curStudents, tracks: [...keepTracks, ...newAtt],
-    examChoiceV2: true, gvcnByClass: current?.gvcnByClass || {} };
+    examChoiceV2: true, hk1CkVersion: current?.hk1CkVersion || "",
+    gvcnByClass: current?.gvcnByClass || {}, surveyPins: current?.surveyPins || {} };
 }

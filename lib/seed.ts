@@ -1,4 +1,5 @@
 import { HK1_CK, HK1_CK_VERSION } from "./hk1ck";
+import { HK1_DTB, HK1_DTB_VERSION, CHOICE_12A3 } from "./hk1dtb";
 // Dữ liệu chuẩn phía máy chủ: 408 học viên 12A1–12A11 + ĐTB cả năm lớp 10/11.
 // Chỉ máy chủ đọc file này; trình duyệt chưa đăng nhập không nhận danh sách/điểm.
 export const CLASS_GVCN: Record<string,string> = {"12A1": "Phan Ngọc Trinh", "12A2": "Phan Thanh Cường", "12A3": "Nguyễn Văn Tâm", "12A4": "Phạm Phùng Khánh Tú", "12A5": "Nguyễn Thị Thanh Thúy", "12A6": "Lê Thị Kim Xuyên", "12A7": "Nguyễn Thị Thanh Vân", "12A8": "Lê Quang Trãi", "12A9": "Võ Thị Trúc Ba", "12A10": "Lê Thị Thanh Tuyền", "12A11": "Đặng Tấn Phong"};
@@ -9,16 +10,20 @@ export function seedState() {
   const students = ROSTER.map((r, i) => {
     const detail: Record<string, { tx: (number|null)[]; gk: number|null; ck: number|null }> = {};
     (CLASS_SUBJECTS[r[0]] || []).forEach((m) => { detail[m] = { tx: [null,null,null,null,null], gk: null, ck: null }; });
-    // Chỉ 12A3 có điểm thi HK1 (CK) theo thầy chốt 30/12/2026; lớp khác để trống.
+    // Điểm thi HK1 (CK) toàn khối 12A1–12A11 từ file thầy gửi 31/12/2026 (2.747 ô).
     const ckMap = HK1_CK[i + 1] || {};
     const hk1: Record<string, number> = {};
     Object.entries(ckMap).forEach(([m, v]) => { if (detail[m]) { detail[m].ck = v; hk1[m] = v; } });
     const ckVals = Object.values(ckMap);
-    return { id: i + 1, name: r[1], cls: r[0], dtb10: r[2], dtb11: r[3], hk1, dtbHK1: null, dtbHK2: null,
+    // ĐTB HK1 chính thức 8 lớp đã có điểm (31/12/2026); 12A1/12A2/12A4 để trống.
+    // Môn tự chọn 12A3 từ Google Sheet đọc lại 31/12/2026 (40/41 đủ 2 môn, 1 em chưa tick).
+    const choice = CHOICE_12A3[i + 1] || ["", ""];
+    return { id: i + 1, name: r[1], cls: r[0], dtb10: r[2], dtb11: r[3], hk1,
+      dtbHK1: HK1_DTB[i + 1] ?? null, dtbHK2: null,
       dtbHK1Prelim: ckVals.length ? +(ckVals.reduce((a, b) => a + b, 0) / ckVals.length).toFixed(2) : null,
       hk1CkCoverage: ckVals.length,
-      detail, subjects: CLASS_SUBJECTS[r[0]], tc1Name: "", tc2Name: "", kk: 0, ut: 0, sample: false };
+      detail, subjects: CLASS_SUBJECTS[r[0]], tc1Name: choice[0], tc2Name: choice[1], kk: 0, ut: 0, sample: false };
   });
-  return { students, tracks: [] as unknown[], examChoiceV2: true, hk1CkVersion: HK1_CK_VERSION,
+  return { students, tracks: [] as unknown[], examChoiceV2: true, hk1CkVersion: HK1_CK_VERSION, hk1DtbVersion: HK1_DTB_VERSION,
     gvcnByClass: { ...CLASS_GVCN } };
 }

@@ -1,7 +1,8 @@
-Lớp,Họ và tên,Loại,Môn,Điểm/Giá trị,Ngày,Ghi chú
-12A3,Học viên mẫu nhập 01,TX,Toán học,"5,00",2027-01-15,Mẫu
-12A3,Học viên mẫu nhập 01,Thi thử,Toán học,"4,80",2027-03-01,Mẫu đợt 1
-12A3,Học viên mẫu nhập 01,Thi thử,Ngữ văn,"5,20",2027-03-01,Mẫu đợt 1
-12A3,Học viên mẫu nhập 01,Thi thử,Tự chọn 1,"4,60",2027-03-01,Mẫu đợt 1
-12A3,Học viên mẫu nhập 01,Thi thử,Tự chọn 2,"4,40",2027-03-01,Mẫu đợt 1
-12A3,Học viên mẫu nhập 01,Vắng không phép,,1,2027-01-20,Mẫu
+﻿Lớp;Họ và tên;Môn;TX1;TX2;TX3;TX4;TX5;GK;CK;Ghi chú
+12A3;Học viên mẫu nhập 01;Toán học;4,0;5,0;4,5;5,5;5,0;4,0;3,5;Mẫu — xóa dòng mẫu khi nhập thật
+12A3;Học viên mẫu nhập 01;Ngữ văn;;;;;;;;Mẫu — cột chưa có điểm để trống
+12A3;Học viên mẫu nhập 01;Vật lí;;;;;;;;Mỗi môn 5 cột TX1-TX5, GK, CK như HK1
+12A3;Học viên mẫu nhập 01;Sinh học;;;;;;;;
+12A3;Học viên mẫu nhập 01;Lịch sử;;;;;;;;
+12A3;Học viên mẫu nhập 01;Địa lí;;;;;;;;
+12A3;Học viên mẫu nhập 01;Công nghệ;;;;;;;;

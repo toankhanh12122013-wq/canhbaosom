@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 import { seedState } from "./seed";
 import { HK1_CK, HK1_CK_VERSION } from "./hk1ck";
+import { HK1_DTB, HK1_DTB_VERSION, CHOICE_12A3 } from "./hk1dtb";
 
 export type Role = "admin" | "gvcn" | "bcs";
 export type Session = { uid: number; username: string; name: string; role: Role; cls: string; av?: number; mustChange?: boolean };
@@ -45,20 +46,25 @@ export function ensureSchema() {
         await sql`INSERT INTO cbs_state (id, data, version, updated_by)
           VALUES (1, ${JSON.stringify(seedState())}::jsonb, 1, 'seed-408')`;
       }
-      // Tích hợp điểm thi HK1 (CK) CHỈ lớp 12A3 vào Neon đã chạy (30/12/2026):
-      // 12A11 chưa đúng nên bỏ, các lớp khác để trống. Chỉ điền ô CK còn trống,
-      // không ghi đè điểm GVCN đã nhập; chạy đúng một lần theo hk1CkVersion.
+      // Tích hợp điểm thi HK1 (CK) TOÀN KHỐI 12A1–12A11 vào Neon đã chạy (31/12/2026,
+      // file bang_diem_hoc_ky_2026_2027__5.xls thầy gửi): 408 em, 2.747 ô điểm từng môn.
+      // File mới là nguồn đúng nên cập nhật CK theo file (kể cả 4 ô Ngữ văn 12A3 đã sửa/bổ sung
+      // so với file 30/12), giữ nguyên TX/GK đã nhập và tính lại ĐTB môn HK1 từ TX/GK/CK.
+      // Còn thiếu Địa lí 12A1/12A2/12A4 và Vật lí 1 em 12A6 (file chưa có) thì để trống.
+      // Chạy đúng một lần theo hk1CkVersion; gói trước chưa tải cũng áp dụng thẳng bản này.
       const cur = await sql`SELECT data, version FROM cbs_state WHERE id = 1`;
       const data = cur[0]?.data as AnyState;
       if (data && data.hk1CkVersion !== HK1_CK_VERSION && Array.isArray(data.students)) {
-        let filled = 0;
+        let filled = 0, updated = 0;
         for (const st of data.students) {
           const ckMap = HK1_CK[Number(st.id)];
-          if (!ckMap || st.cls !== "12A3") continue;
+          if (!ckMap) continue;
           st.detail = st.detail || {}; st.hk1 = st.hk1 || {};
           for (const [m, v] of Object.entries(ckMap)) {
             if (!st.detail[m]) st.detail[m] = { tx: [null, null, null, null, null], gk: null, ck: null };
-            if (st.detail[m].ck == null) { st.detail[m].ck = v; filled++; }
+            if (st.detail[m].ck == null) filled++;
+            else if (st.detail[m].ck !== v) updated++;
+            st.detail[m].ck = v;
             const d = st.detail[m];
             const tx = (d.tx || []).filter((x: AnyState) => x != null);
             let sum = tx.reduce((a: number, b: number) => a + b, 0), w = tx.length;
@@ -72,10 +78,35 @@ export function ensureSchema() {
         }
         data.hk1CkVersion = HK1_CK_VERSION;
         await sql`UPDATE cbs_state SET data = ${JSON.stringify(data)}::jsonb,
-          version = version + 1, updated_at = now(), updated_by = 'hk1-ck-12a3'
+          version = version + 1, updated_at = now(), updated_by = 'hk1-ck-toan-khoi'
           WHERE id = 1 AND version = ${Number(cur[0].version)}`;
         await sql`INSERT INTO cbs_audit (by_user, action, detail)
-          VALUES ('hệ thống', 'Tích hợp điểm thi HK1 lớp 12A3', ${"Điền " + filled + " ô CK còn trống; lớp khác để trống"})`;
+          VALUES ('hệ thống', 'Tích hợp điểm thi HK1 toàn khối 12',
+            ${"Điền " + filled + " ô CK còn trống, cập nhật " + updated + " ô CK theo file 31/12; thiếu Địa lí 12A1/12A2/12A4, Vật lí 1 em 12A6"})`;
+      }
+      // Tích hợp ĐTB HK1 chính thức 8 lớp đã có điểm + môn tự chọn 12A3 từ Google Sheet
+      // (31/12/2026) vào Neon đã chạy: chỉ điền ĐTB HK1 còn trống, chỉ đặt môn tự chọn
+      // khi em chưa có lựa chọn đủ 2 môn (không ghi đè lựa chọn GVCN đã chốt trên app);
+      // 12A1/12A2/12A4 chưa có điểm nên để trống. Chạy đúng một lần theo hk1DtbVersion.
+      const cur2 = await sql`SELECT data, version FROM cbs_state WHERE id = 1`;
+      const data2 = cur2[0]?.data as AnyState;
+      if (data2 && data2.hk1DtbVersion !== HK1_DTB_VERSION && Array.isArray(data2.students)) {
+        let filledDtb = 0, filledChoice = 0;
+        for (const st of data2.students) {
+          const v = HK1_DTB[Number(st.id)];
+          if (v != null && st.dtbHK1 == null) { st.dtbHK1 = v; filledDtb++; }
+          const ch = CHOICE_12A3[Number(st.id)];
+          if (ch && st.cls === "12A3" && !(st.tc1Name && st.tc2Name)) {
+            st.tc1Name = ch[0]; st.tc2Name = ch[1]; filledChoice++;
+          }
+        }
+        data2.hk1DtbVersion = HK1_DTB_VERSION;
+        await sql`UPDATE cbs_state SET data = ${JSON.stringify(data2)}::jsonb,
+          version = version + 1, updated_at = now(), updated_by = 'hk1-dtb-8lop-12a3-40em'
+          WHERE id = 1 AND version = ${Number(cur2[0].version)}`;
+        await sql`INSERT INTO cbs_audit (by_user, action, detail)
+          VALUES ('hệ thống', 'Tích hợp ĐTB HK1 8 lớp + môn thi 12A3',
+            ${"Điền " + filledDtb + " ĐTB HK1 còn trống (12A3/12A5–12A11), đặt môn tự chọn cho " + filledChoice + " em 12A3 (40/41 đã tick đủ trên Google Sheet, còn Nguyễn Thành Tuấn chưa tick); 12A1/12A2/12A4 chưa có ĐTB HK1"})`;
       }
     })().catch((e) => { schemaReady = null; throw e; });
   }
@@ -176,7 +207,7 @@ const ATT_TYPES = ["Vắng không phép", "Vắng có phép", "Đi trễ", "Vi p
 export function filterForRole(data: AnyState, s: Session): AnyState {
   const students = Array.isArray(data?.students) ? data.students : [];
   const tracks = Array.isArray(data?.tracks) ? data.tracks : [];
-  const base = { examChoiceV2: true, hk1CkVersion: data?.hk1CkVersion || "", gvcnByClass: data?.gvcnByClass || {},
+  const base = { examChoiceV2: true, hk1CkVersion: data?.hk1CkVersion || "", hk1DtbVersion: data?.hk1DtbVersion || "", gvcnByClass: data?.gvcnByClass || {},
     surveyPinClasses: Object.keys(data?.surveyPins || {}) }; // chi ten lop da dat PIN, khong gui ban bam
   if (s.role === "admin") return { ...base, students, tracks };
   if (s.role === "gvcn") {
@@ -199,7 +230,7 @@ export function mergeForRole(current: AnyState, incoming: AnyState, s: Session):
   const inTracks = Array.isArray(incoming?.tracks) ? incoming.tracks : [];
   if (s.role === "admin") {
     return { students: inStudents, tracks: inTracks, examChoiceV2: true,
-      hk1CkVersion: current?.hk1CkVersion || "",
+      hk1CkVersion: current?.hk1CkVersion || "", hk1DtbVersion: current?.hk1DtbVersion || "",
       gvcnByClass: incoming?.gvcnByClass || current?.gvcnByClass || {}, surveyPins: current?.surveyPins || {} };
   }
   if (s.role === "gvcn") {
@@ -208,13 +239,13 @@ export function mergeForRole(current: AnyState, incoming: AnyState, s: Session):
     return { students: [...others, ...mine],
       tracks: [...curTracks.filter((t: AnyState) => t.cls !== s.cls),
                ...inTracks.filter((t: AnyState) => t.cls === s.cls)],
-      examChoiceV2: true, hk1CkVersion: current?.hk1CkVersion || "",
+      examChoiceV2: true, hk1CkVersion: current?.hk1CkVersion || "", hk1DtbVersion: current?.hk1DtbVersion || "",
       gvcnByClass: current?.gvcnByClass || {}, surveyPins: current?.surveyPins || {} };
   }
   // Ban cán sự: chỉ thay phần điểm danh/vi phạm lớp mình, giữ nguyên mọi điểm.
   const keepTracks = curTracks.filter((t: AnyState) => !(t.cls === s.cls && ATT_TYPES.includes(t.type)));
   const newAtt = inTracks.filter((t: AnyState) => t.cls === s.cls && ATT_TYPES.includes(t.type));
   return { students: curStudents, tracks: [...keepTracks, ...newAtt],
-    examChoiceV2: true, hk1CkVersion: current?.hk1CkVersion || "",
+    examChoiceV2: true, hk1CkVersion: current?.hk1CkVersion || "", hk1DtbVersion: current?.hk1DtbVersion || "",
     gvcnByClass: current?.gvcnByClass || {}, surveyPins: current?.surveyPins || {} };
 }
